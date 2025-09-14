@@ -35,5 +35,8 @@ logs
 # Cache directory for API responses
 cache/
 
+# Test coverage
+coverage/
+
 # Claude Code files
-.claude
+.claude/

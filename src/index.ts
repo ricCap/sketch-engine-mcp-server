@@ -6,14 +6,14 @@ import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
-import axios, { AxiosInstance } from "axios";
 import { z } from "zod";
+import { SketchEngineClient } from "./client.js";
+import type { paths } from "./types/sketch-engine-api.js";
 import { createHash } from "crypto";
-import { writeFileSync, readFileSync, existsSync, mkdirSync } from "fs";
+import { writeFileSync, existsSync, mkdirSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 
-const BASE_URL = "https://api.sketchengine.eu";
 const MAX_RESPONSE_TOKENS = 20000; // Conservative limit below 25k
 const CACHE_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'cache');
 
@@ -55,7 +55,10 @@ const CorporaListSchema = z.object({
 const FrequencyDistributionSchema = z.object({
   corpname: z.string().describe("Name of the corpus"),
   q: z.string().describe("Query string"),
-  fcrit: z.string().describe("Frequency criterion (e.g., 'word 0', 'lemma 0')"),
+  ml1attr: z.string().describe("First frequency attribute"),
+  ml1ctx: z.string().describe("Context position for first attribute"),
+  ml2attr: z.string().optional().describe("Second frequency attribute"),
+  ml2ctx: z.string().optional().describe("Context position for second attribute"),
   format: z.enum(["json", "txt"]).default("json").describe("Response format"),
 });
 
@@ -90,18 +93,6 @@ function cacheResponse(cacheKey: string, data: any): string {
   return cacheFile;
 }
 
-function getCachedResponse(cacheKey: string): any | null {
-  const cacheFile = join(CACHE_DIR, `${cacheKey}.json`);
-  if (existsSync(cacheFile)) {
-    try {
-      return JSON.parse(readFileSync(cacheFile, 'utf8'));
-    } catch (error) {
-      // Cache file corrupted, ignore
-      return null;
-    }
-  }
-  return null;
-}
 
 function formatResponseWithCaching(toolName: string, params: any, data: any): any {
   const cacheKey = generateCacheKey(toolName, params);
@@ -173,58 +164,34 @@ function createResponseSummary(toolName: string, data: any): string {
   return `Summary: Response contains ${JSON.stringify(data).length} characters of data.`;
 }
 
-class SketchEngineClient {
-  private client: AxiosInstance;
+// Type mapping functions to convert Zod schemas to OpenAPI types
+function mapCorpusInfoParams(params: z.infer<typeof CorpusInfoSchema>): paths["/search/corp_info"]["get"]["parameters"]["query"] {
+  return params;
+}
 
-  constructor(apiKey: string) {
-    this.client = axios.create({
-      baseURL: BASE_URL,
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-    });
-  }
+function mapWordlistParams(params: z.infer<typeof WordlistSchema>): paths["/search/wordlist"]["get"]["parameters"]["query"] {
+  return params;
+}
 
-  async getCorpusInfo(params: z.infer<typeof CorpusInfoSchema>) {
-    const response = await this.client.get("/search/corp_info", { params });
-    return response.data;
-  }
+function mapConcordanceParams(params: z.infer<typeof ConcordanceSchema>): paths["/search/concordance"]["get"]["parameters"]["query"] {
+  return params;
+}
 
-  async getWordlist(params: z.infer<typeof WordlistSchema>) {
-    const response = await this.client.get("/search/wordlist", { params });
-    return response.data;
-  }
+function mapWordSketchParams(params: z.infer<typeof WordSketchSchema>): paths["/search/wsketch"]["get"]["parameters"]["query"] {
+  return params;
+}
 
-  async getConcordance(params: z.infer<typeof ConcordanceSchema>) {
-    const response = await this.client.get("/search/concordance", { params });
-    return response.data;
-  }
 
-  async getWordSketch(params: z.infer<typeof WordSketchSchema>) {
-    const response = await this.client.get("/search/wsketch", { params });
-    return response.data;
-  }
+function mapFrequencyDistributionParams(params: z.infer<typeof FrequencyDistributionSchema>): paths["/search/freqml"]["get"]["parameters"]["query"] {
+  return params;
+}
 
-  async getCorpora(params: z.infer<typeof CorporaListSchema>) {
-    const response = await this.client.get("/ca/api/corpora", { params });
-    return response.data;
-  }
+function mapKeywordsParams(params: z.infer<typeof KeywordsSchema>): paths["/search/extract_keywords"]["get"]["parameters"]["query"] {
+  return params;
+}
 
-  async getFrequencyDistribution(params: z.infer<typeof FrequencyDistributionSchema>) {
-    const response = await this.client.get("/search/freqml", { params });
-    return response.data;
-  }
-
-  async getKeywords(params: z.infer<typeof KeywordsSchema>) {
-    const response = await this.client.get("/search/extract_keywords", { params });
-    return response.data;
-  }
-
-  async getCollocations(params: z.infer<typeof CollocationsSchema>) {
-    const response = await this.client.get("/search/collx", { params });
-    return response.data;
-  }
+function mapCollocationsParams(params: z.infer<typeof CollocationsSchema>): paths["/search/collx"]["get"]["parameters"]["query"] {
+  return params;
 }
 
 const server = new Server(
@@ -379,9 +346,21 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
               type: "string",
               description: "Query string",
             },
-            fcrit: {
+            ml1attr: {
               type: "string",
-              description: "Frequency criterion (e.g., 'word 0', 'lemma 0')",
+              description: "First frequency attribute",
+            },
+            ml1ctx: {
+              type: "string",
+              description: "Context position for first attribute",
+            },
+            ml2attr: {
+              type: "string",
+              description: "Second frequency attribute (optional)",
+            },
+            ml2ctx: {
+              type: "string",
+              description: "Context position for second attribute (optional)",
             },
             format: {
               type: "string",
@@ -390,7 +369,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
               description: "Response format",
             },
           },
-          required: ["corpname", "q", "fcrit"],
+          required: ["corpname", "q", "ml1attr", "ml1ctx"],
         },
       },
       {
@@ -468,49 +447,56 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     switch (name) {
       case "get_corpus_info": {
         const params = CorpusInfoSchema.parse(args);
-        const result = await client.getCorpusInfo(params);
+        const apiParams = mapCorpusInfoParams(params);
+        const result = await client.getCorpusInfo(apiParams);
         return formatResponseWithCaching("get_corpus_info", params, result);
       }
 
       case "get_wordlist": {
         const params = WordlistSchema.parse(args);
-        const result = await client.getWordlist(params);
+        const apiParams = mapWordlistParams(params);
+        const result = await client.getWordlist(apiParams);
         return formatResponseWithCaching("get_wordlist", params, result);
       }
 
       case "get_concordance": {
         const params = ConcordanceSchema.parse(args);
-        const result = await client.getConcordance(params);
+        const apiParams = mapConcordanceParams(params);
+        const result = await client.getConcordance(apiParams);
         return formatResponseWithCaching("get_concordance", params, result);
       }
 
       case "get_word_sketch": {
         const params = WordSketchSchema.parse(args);
-        const result = await client.getWordSketch(params);
+        const apiParams = mapWordSketchParams(params);
+        const result = await client.getWordSketch(apiParams);
         return formatResponseWithCaching("get_word_sketch", params, result);
       }
 
       case "get_corpora": {
         const params = CorporaListSchema.parse(args);
-        const result = await client.getCorpora(params);
+        const result = await client.getCorpora();
         return formatResponseWithCaching("get_corpora", params, result);
       }
 
       case "get_frequency_distribution": {
         const params = FrequencyDistributionSchema.parse(args);
-        const result = await client.getFrequencyDistribution(params);
+        const apiParams = mapFrequencyDistributionParams(params);
+        const result = await client.getFrequencyDistribution(apiParams);
         return formatResponseWithCaching("get_frequency_distribution", params, result);
       }
 
       case "get_keywords": {
         const params = KeywordsSchema.parse(args);
-        const result = await client.getKeywords(params);
+        const apiParams = mapKeywordsParams(params);
+        const result = await client.getKeywords(apiParams);
         return formatResponseWithCaching("get_keywords", params, result);
       }
 
       case "get_collocations": {
         const params = CollocationsSchema.parse(args);
-        const result = await client.getCollocations(params);
+        const apiParams = mapCollocationsParams(params);
+        const result = await client.getCollocations(apiParams);
         return formatResponseWithCaching("get_collocations", params, result);
       }
 
@@ -518,8 +504,8 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         throw new Error(`Unknown tool: ${name}`);
     }
   } catch (error) {
-    if (axios.isAxiosError(error)) {
-      throw new Error(`API Error: ${error.response?.status} - ${error.response?.data?.error || error.message}`);
+    if (error instanceof Error) {
+      throw new Error(`API Error: ${error.message}`);
     }
     throw error;
   }
