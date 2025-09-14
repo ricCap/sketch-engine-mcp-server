@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grep:*)",
+      "Bash(rg:*)",
+      "Bash(npm install)",
+      "Bash(npm run build:*)",
+      "Bash(find:*)",
+      "Bash(claude config set mcpServers.sketch-engine.command node)",
+      "Bash(claude config set:*)"
+    ],
+    "deny": []
+  }
+}

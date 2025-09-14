@@ -1,0 +1,157 @@
+# Sketch Engine MCP Server
+
+This MCP (Model Context Protocol) server provides access to the Sketch Engine API for corpus linguistics and text analysis.
+
+## Setup
+
+1. Install dependencies:
+```bash
+npm install
+```
+
+2. Build the server:
+```bash
+npm run build
+```
+
+3. Get your Sketch Engine API key from your account dashboard under "More options" → "My Account"
+
+## Configure with Claude Desktop
+
+To use this MCP server with Claude Desktop, add the following configuration to your Claude Desktop config file:
+
+**Location of config file:**
+- **macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
+- **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
+- **Linux**: `~/.config/Claude/claude_desktop_config.json`
+
+**Configuration:**
+```json
+{
+  "mcpServers": {
+    "sketch-engine": {
+      "command": "node",
+      "args": ["/path/to/your/SketchEngineMCP/dist/index.js"],
+      "env": {
+        "SKETCH_ENGINE_API_KEY": "your_api_key_here"
+      }
+    }
+  }
+}
+```
+
+Replace `/path/to/your/SketchEngineMCP/dist/index.js` with the actual path to your built server file and `your_api_key_here` with your actual Sketch Engine API key.
+
+After adding this configuration, restart Claude Desktop to load the MCP server.
+
+## Configure with Claude Code CLI (No Desktop Required)
+
+**Good news!** You don't need Claude Desktop installed. Claude Code CLI uses the same configuration file.
+
+### Setup for CLI-only usage:
+
+1. **Create the config directory** (if it doesn't exist):
+```bash
+mkdir -p ~/.config/Claude
+```
+
+2. **Create or edit the config file**:
+```bash
+nano ~/.config/Claude/claude_desktop_config.json
+```
+
+3. **Add the MCP server configuration**:
+```json
+{
+  "mcpServers": {
+    "sketch-engine": {
+      "command": "node",
+      "args": ["/home/ric/Desktop/Projects/SketchEngineMCP/dist/index.js"],
+      "env": {
+        "SKETCH_ENGINE_API_KEY": "your_api_key_here"
+      }
+    }
+  }
+}
+```
+
+4. **Restart Claude Code CLI** to load the new MCP server
+
+### Verify the server is working:
+- List available corpora: "use sketch-engine to list available corpora"
+- Search concordances: "Find concordances for 'the' in the susanne corpus using sketch-engine"
+- Get corpus info: "Get information about the preloaded/susanne2_2 corpus using sketch-engine"
+
+## Manual Server Usage
+
+To run the server manually for testing:
+```bash
+npm start
+```
+
+## Available Tools
+
+### Core Corpus Analysis
+- **get_corpus_info**: Get statistics and information about a corpus
+- **get_wordlist**: Generate frequency wordlists from a corpus
+- **get_concordance**: Search for concordance lines using CQL queries
+- **get_word_sketch**: Get grammatical relations and collocations for a lemma
+
+### Advanced Analysis
+- **get_frequency_distribution**: Get frequency distribution for queries
+- **get_keywords**: Extract keywords by comparing two corpora
+- **get_collocations**: Get collocations for a specific query
+
+### Corpus Management
+- **get_corpora**: List available corpora
+
+## Usage Examples
+
+### Get corpus information
+```json
+{
+  "corpname": "preloaded/susanne2_2",
+  "format": "json"
+}
+```
+
+### Search concordances
+```json
+{
+  "corpname": "preloaded/susanne2_2",
+  "q": "[word=\"the\"]",
+  "pagesize": 20
+}
+```
+
+### Generate wordlist
+```json
+{
+  "corpname": "preloaded/susanne2_2",
+  "wlattr": "lemma",
+  "wlmaxitems": 50
+}
+```
+
+### Get word sketch
+```json
+{
+  "corpname": "preloaded/susanne2_2",
+  "lemma": "run"
+}
+```
+
+## Authentication
+
+The server uses Bearer token authentication. You need a valid Sketch Engine API key, which can be obtained from your Sketch Engine dashboard under "More options" → "My Account".
+
+## Error Handling
+
+The server includes comprehensive error handling for:
+- Missing API keys
+- Invalid parameters
+- API rate limits
+- Network errors
+- Authentication failures
+
+All errors are returned with descriptive messages to help diagnose issues.
