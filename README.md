@@ -107,6 +107,17 @@ npm start
 
 ## Usage Examples
 
+### Quick Start with Claude
+```
+"Get the word sketch for 'happiness' using the EnTenTen21 corpus"
+"Find collocations for 'artificial intelligence'"
+"Show me a concordance search for 'climate change'"
+```
+
+📖 **For comprehensive examples, suggested prompts, and detailed workflows, see [EXAMPLES.md](EXAMPLES.md)**
+
+### API Parameter Examples
+
 ### Get corpus information
 ```json
 {
