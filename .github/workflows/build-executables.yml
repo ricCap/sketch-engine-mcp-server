@@ -1,0 +1,162 @@
+name: Build Executables
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build executables with pkg
+        run: npm run package
+
+      - name: Upload Linux x64
+        uses: actions/upload-artifact@v4
+        with:
+          name: sketch-engine-mcp-linux-x64
+          path: build/sketch-engine-mcp-linux-x64
+
+      - name: Upload macOS x64
+        uses: actions/upload-artifact@v4
+        with:
+          name: sketch-engine-mcp-macos-x64
+          path: build/sketch-engine-mcp-macos-x64
+
+      - name: Upload macOS ARM64
+        uses: actions/upload-artifact@v4
+        with:
+          name: sketch-engine-mcp-macos-arm64
+          path: build/sketch-engine-mcp-macos-arm64
+
+      - name: Upload Windows x64
+        uses: actions/upload-artifact@v4
+        with:
+          name: sketch-engine-mcp-win-x64.exe
+          path: build/sketch-engine-mcp-win-x64.exe
+
+  sign-macos:
+    needs: build
+    runs-on: macos-latest
+    if: startsWith(github.ref, 'refs/tags/')
+
+    steps:
+      - name: Download macOS x64
+        uses: actions/download-artifact@v4
+        with:
+          name: sketch-engine-mcp-macos-x64
+          path: .
+
+      - name: Download macOS ARM64
+        uses: actions/download-artifact@v4
+        with:
+          name: sketch-engine-mcp-macos-arm64
+          path: .
+
+      - name: Ad-hoc sign executables
+        run: |
+          codesign --sign - --force sketch-engine-mcp-macos-x64
+          codesign --sign - --force sketch-engine-mcp-macos-arm64
+
+      - name: Upload signed macOS x64
+        uses: actions/upload-artifact@v4
+        with:
+          name: sketch-engine-mcp-macos-x64-signed
+          path: sketch-engine-mcp-macos-x64
+
+      - name: Upload signed macOS ARM64
+        uses: actions/upload-artifact@v4
+        with:
+          name: sketch-engine-mcp-macos-arm64-signed
+          path: sketch-engine-mcp-macos-arm64
+
+  release:
+    needs: [build, sign-macos]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/')
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download Linux x64
+        uses: actions/download-artifact@v4
+        with:
+          name: sketch-engine-mcp-linux-x64
+          path: artifacts
+
+      - name: Download signed macOS x64
+        uses: actions/download-artifact@v4
+        with:
+          name: sketch-engine-mcp-macos-x64-signed
+          path: artifacts
+
+      - name: Download signed macOS ARM64
+        uses: actions/download-artifact@v4
+        with:
+          name: sketch-engine-mcp-macos-arm64-signed
+          path: artifacts
+
+      - name: Download Windows x64
+        uses: actions/download-artifact@v4
+        with:
+          name: sketch-engine-mcp-win-x64.exe
+          path: artifacts
+
+      - name: Display structure
+        run: ls -lh artifacts/
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: artifacts/*
+          draft: false
+          prerelease: false
+          body: |
+            ## Sketch Engine MCP Server
+
+            Standalone executables for all platforms. **No Node.js installation required!**
+
+            ### Download the executable for your platform:
+            - **Linux (x64)**: `sketch-engine-mcp-linux-x64`
+            - **macOS (Intel)**: `sketch-engine-mcp-macos-x64`
+            - **macOS (Apple Silicon)**: `sketch-engine-mcp-macos-arm64`
+            - **Windows (x64)**: `sketch-engine-mcp-win-x64.exe`
+
+            ### Installation:
+            1. Download the appropriate executable for your platform
+            2. Make it executable (Linux/macOS): `chmod +x sketch-engine-mcp-*`
+            3. Configure in Claude Desktop config file (see README)
+
+            ### Configuration Example:
+            ```json
+            {
+              "mcpServers": {
+                "sketch-engine": {
+                  "command": "/path/to/sketch-engine-mcp-linux-x64",
+                  "env": {
+                    "SKETCH_ENGINE_API_KEY": "your_api_key_here"
+                  }
+                }
+              }
+            }
+            ```
+
+            **No Node.js required - just download and run!**
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

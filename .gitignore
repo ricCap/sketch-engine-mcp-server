@@ -38,5 +38,8 @@ cache/
 # Test coverage
 coverage/
 
-# Claude Code files
+# Claude Code/Gemini files
 .claude/
+.gemini/
+
+analysis

@@ -16,6 +16,35 @@ npm run build
 
 3. Get your Sketch Engine API key from your account dashboard under "More options" → "My Account"
 
+## Installation Options
+
+### Option 1: Download Pre-built Executable (Recommended - No Node.js Required!)
+
+Download the standalone executable for your platform from the [releases page](https://github.com/YOUR_USERNAME/SketchEngineMCP/releases):
+- **Linux (x64)**: `sketch-engine-mcp-linux-x64`
+- **macOS (Intel)**: `sketch-engine-mcp-macos-x64`
+- **macOS (Apple Silicon)**: `sketch-engine-mcp-macos-arm64`
+- **Windows (x64)**: `sketch-engine-mcp-win-x64.exe`
+
+**These are standalone executables with Node.js runtime included - no Node.js installation required!**
+
+Make it executable (Linux/macOS only):
+```bash
+chmod +x sketch-engine-mcp-linux-x64
+```
+
+### Option 2: Build from Source
+
+Requires Node.js 18+ installed:
+```bash
+git clone https://github.com/YOUR_USERNAME/SketchEngineMCP.git
+cd SketchEngineMCP
+npm install
+npm run package
+```
+
+The standalone executables will be in the `build/` directory.
+
 ## Configure with Claude Desktop
 
 To use this MCP server with Claude Desktop, add the following configuration to your Claude Desktop config file:
@@ -25,13 +54,12 @@ To use this MCP server with Claude Desktop, add the following configuration to y
 - **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
 - **Linux**: `~/.config/Claude/claude_desktop_config.json`
 
-**Configuration:**
+### Using Pre-built Executable (No Node.js Required):
 ```json
 {
   "mcpServers": {
     "sketch-engine": {
-      "command": "node",
-      "args": ["/path/to/your/SketchEngineMCP/dist/index.js"],
+      "command": "/path/to/sketch-engine-mcp-linux-x64",
       "env": {
         "SKETCH_ENGINE_API_KEY": "your_api_key_here"
       }
@@ -40,7 +68,22 @@ To use this MCP server with Claude Desktop, add the following configuration to y
 }
 ```
 
-Replace `/path/to/your/SketchEngineMCP/dist/index.js` with the actual path to your built server file and `your_api_key_here` with your actual Sketch Engine API key.
+### Using Source Build (Requires Node.js):
+```json
+{
+  "mcpServers": {
+    "sketch-engine": {
+      "command": "node",
+      "args": ["/path/to/SketchEngineMCP/dist/index.js"],
+      "env": {
+        "SKETCH_ENGINE_API_KEY": "your_api_key_here"
+      }
+    }
+  }
+}
+```
+
+Replace the path with the actual location of your executable and `your_api_key_here` with your actual Sketch Engine API key.
 
 After adding this configuration, restart Claude Desktop to load the MCP server.
 
@@ -60,13 +103,27 @@ mkdir -p ~/.config/Claude
 nano ~/.config/Claude/claude_desktop_config.json
 ```
 
-3. **Add the MCP server configuration**:
+3. **Add the MCP server configuration** (using pre-built executable - no Node.js needed):
+```json
+{
+  "mcpServers": {
+    "sketch-engine": {
+      "command": "/path/to/sketch-engine-mcp-linux-x64",
+      "env": {
+        "SKETCH_ENGINE_API_KEY": "your_api_key_here"
+      }
+    }
+  }
+}
+```
+
+Or using source build (requires Node.js):
 ```json
 {
   "mcpServers": {
     "sketch-engine": {
       "command": "node",
-      "args": ["/home/ric/Desktop/Projects/SketchEngineMCP/dist/index.js"],
+      "args": ["/path/to/SketchEngineMCP/dist/index.js"],
       "env": {
         "SKETCH_ENGINE_API_KEY": "your_api_key_here"
       }

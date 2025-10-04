@@ -13,9 +13,11 @@ import { createHash } from "crypto";
 import { writeFileSync, existsSync, mkdirSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
+import { cwd } from "process";
 
 const MAX_RESPONSE_TOKENS = 20000; // Conservative limit below 25k
-const CACHE_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'cache');
+// Use process.cwd() instead of import.meta.url for better CommonJS compatibility
+const CACHE_DIR = join(cwd(), 'cache');
 
 // Ensure cache directory exists
 if (!existsSync(CACHE_DIR)) {
