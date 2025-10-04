@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `execute_cql_query` tool for executing arbitrary CQL (Corpus Query Language) queries
+- Support for simple CQL queries via `q` parameter with inline examples
+- Support for complex CQL queries via `json` parameter (filters, sorts, parallel concordances)
+- Comprehensive CQL examples in EXAMPLES.md
+- Link to Sketch Engine CQL documentation in tool description
 - USER_GUIDE.md with comprehensive installation and usage instructions
 - CHANGELOG.md to track version history
 - Support documentation for Google Gemini Desktop configuration
@@ -15,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Improved README.md with detailed API key generation steps
+- Enhanced EXAMPLES.md with detailed CQL query patterns and use cases
 
 ## [1.0.0] - 2025-10-04
 

@@ -78,6 +78,19 @@ const CollocationsSchema = z.object({
   format: z.enum(["json", "txt"]).default("json").describe("Response format"),
 });
 
+const CQLQuerySchema = z.object({
+  corpname: z.string().describe("Name of the corpus"),
+  q: z.string().optional().describe("CQL query string. Examples: [lemma=\"run\"], [word=\"the\"], [tag=\"NN.*\"], [lemma=\"get\" & tag=\"V.*\"]"),
+  json: z.string().optional().describe("JSON parameter for complex queries with filters, sorts, or parallel concordances"),
+  pagesize: z.number().optional().default(40).describe("Number of concordance lines to return"),
+  usesubcorp: z.string().optional().describe("Name of subcorpus"),
+  attrs: z.string().optional().describe("Positional attributes to display"),
+  refs: z.string().optional().describe("Structural attributes (metadata) to display"),
+  format: z.enum(["json", "txt"]).default("json").describe("Response format"),
+}).refine(data => data.q || data.json, {
+  message: "Either 'q' or 'json' parameter must be provided",
+});
+
 // Helper functions for response management
 function generateCacheKey(toolName: string, params: any): string {
   const paramsString = JSON.stringify(params, Object.keys(params).sort());
@@ -160,6 +173,12 @@ function createResponseSummary(toolName: string, data: any): string {
       return `Summary: Large keywords comparison data available in cache file.\n\nHint: Use the 'wlmaxitems' parameter to limit results (default: 100, try smaller values like 20-50).`;
     case 'get_collocations':
       return `Summary: Large collocations data available in cache file.\n\nHint: This response was too large. Consider using more specific query parameters or filtering options.`;
+    case 'execute_cql_query':
+      if (data?.Lines && Array.isArray(data.Lines)) {
+        const totalLines = data.Lines.length;
+        return `Summary: Found ${totalLines} concordance lines from CQL query.\n\nHint: Use the 'pagesize' parameter to limit results (default: 40, try values like 10-20 for manageable responses).`;
+      }
+      return `Summary: Large CQL query results available in cache file.\n\nHint: Use more specific CQL patterns or reduce pagesize parameter.`;
     default:
       return `Summary: Large response data available in cache file.`;
   }
@@ -194,6 +213,10 @@ function mapKeywordsParams(params: z.infer<typeof KeywordsSchema>): paths["/sear
 
 function mapCollocationsParams(params: z.infer<typeof CollocationsSchema>): paths["/search/collx"]["get"]["parameters"]["query"] {
   return params;
+}
+
+function mapCQLQueryParams(params: z.infer<typeof CQLQuerySchema>): paths["/search/concordance"]["get"]["parameters"]["query"] {
+  return params as any;
 }
 
 const server = new Server(
@@ -431,6 +454,51 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
           required: ["corpname", "q", "cattr"],
         },
       },
+      {
+        name: "execute_cql_query",
+        description: "Execute arbitrary CQL (Corpus Query Language) queries. Documentation: https://www.sketchengine.eu/documentation/corpus-querying/. Use 'q' for simple queries or 'json' for complex queries with filters/sorts. Do not use both simultaneously.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            corpname: {
+              type: "string",
+              description: "Name of the corpus",
+            },
+            q: {
+              type: "string",
+              description: "CQL query string. Examples: [lemma=\"run\"] (lemma search), [word=\"the\"] (word search), [tag=\"NN.*\"] (POS tag), [lemma=\"get\" & tag=\"V.*\"] (combined conditions)",
+            },
+            json: {
+              type: "string",
+              description: "JSON parameter for complex queries with filters, sorts, or parallel concordances. Use this instead of 'q' for advanced queries.",
+            },
+            pagesize: {
+              type: "number",
+              default: 40,
+              description: "Number of concordance lines to return",
+            },
+            usesubcorp: {
+              type: "string",
+              description: "Name of subcorpus (optional)",
+            },
+            attrs: {
+              type: "string",
+              description: "Positional attributes to display (optional)",
+            },
+            refs: {
+              type: "string",
+              description: "Structural attributes (metadata) to display (optional)",
+            },
+            format: {
+              type: "string",
+              enum: ["json", "txt"],
+              default: "json",
+              description: "Response format",
+            },
+          },
+          required: ["corpname"],
+        },
+      },
     ],
   };
 });
@@ -500,6 +568,13 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         const apiParams = mapCollocationsParams(params);
         const result = await client.getCollocations(apiParams);
         return formatResponseWithCaching("get_collocations", params, result);
+      }
+
+      case "execute_cql_query": {
+        const params = CQLQuerySchema.parse(args);
+        const apiParams = mapCQLQueryParams(params);
+        const result = await client.getConcordance(apiParams);
+        return formatResponseWithCaching("execute_cql_query", params, result);
       }
 
       default:
