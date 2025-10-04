@@ -14,7 +14,13 @@ npm install
 npm run build
 ```
 
-3. Get your Sketch Engine API key from your account dashboard under "More options" → "My Account"
+3. Get your Sketch Engine API key:
+   - Go to [https://www.sketchengine.eu](https://www.sketchengine.eu) and log in (or create a free account)
+   - Click on your username in the top-right corner
+   - Select **"My Account"** from the dropdown menu
+   - In the Account page, find the **"API Key"** section
+   - Click **"Generate API Key"** if you don't have one, or copy your existing key
+   - Save this key securely - you'll need it for the configuration below
 
 ## Installation Options
 
@@ -211,7 +217,28 @@ npm start
 
 ## Authentication
 
-The server uses Bearer token authentication. You need a valid Sketch Engine API key, which can be obtained from your Sketch Engine dashboard under "More options" → "My Account".
+The server uses Bearer token authentication. You need a valid Sketch Engine API key.
+
+### How to Generate Your API Key
+
+1. **Visit Sketch Engine**: Go to [https://www.sketchengine.eu](https://www.sketchengine.eu)
+2. **Create an account** (if you don't have one):
+   - Click "Register" or "Sign up"
+   - Sketch Engine offers free trial accounts with access to many corpora
+3. **Log in** to your account
+4. **Access your account settings**:
+   - Click on your **username** in the top-right corner
+   - Select **"My Account"** from the dropdown menu
+5. **Generate your API key**:
+   - Scroll to the **"API Key"** section
+   - If you don't have a key, click **"Generate API Key"**
+   - If you already have a key, it will be displayed here
+   - **Copy the key** - you'll need it for the MCP server configuration
+6. **Keep your key secure**: Treat it like a password and don't share it publicly
+
+### Using Your API Key
+
+Add the key to your Claude Desktop configuration file (see configuration sections above) in the `SKETCH_ENGINE_API_KEY` environment variable.
 
 ## Error Handling
 

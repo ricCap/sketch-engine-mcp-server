@@ -101,3 +101,69 @@ The server implements automatic response caching and size management to prevent 
 - All API responses are cached and size-checked before returning
 - Server runs on stdio transport for MCP communication
 - Cache files are persistent across server restarts
+
+## Release Process
+
+### Before Every Release
+
+**IMPORTANT**: When creating a new release, you MUST update these files:
+
+1. **`CHANGELOG.md`** - REQUIRED for every release:
+   - Move items from `[Unreleased]` section to a new version section
+   - Add release date in ISO format: `## [X.Y.Z] - YYYY-MM-DD`
+   - Categorize changes: Added, Changed, Deprecated, Removed, Fixed, Security
+   - Update comparison links at the bottom of the file
+
+2. **`package.json`** - Update version number:
+   - Follow [Semantic Versioning](https://semver.org/): MAJOR.MINOR.PATCH
+   - MAJOR: Breaking changes
+   - MINOR: New features (backwards compatible)
+   - PATCH: Bug fixes (backwards compatible)
+
+3. **Review documentation** for accuracy:
+   - `README.md` - Technical docs
+   - `USER_GUIDE.md` - User-facing installation guide
+   - `EXAMPLES.md` - Usage examples
+
+### Creating a Release
+
+See [RELEASE.md](RELEASE.md) for complete step-by-step instructions.
+
+**Quick reference:**
+```bash
+# 1. Update version in package.json and CHANGELOG.md
+# 2. Commit changes
+git add package.json CHANGELOG.md
+git commit -m "Release v1.0.0"
+
+# 3. Build release artifacts
+npm run package
+
+# 4. Create and push tag
+git tag -a v1.0.0 -m "Release version 1.0.0"
+git push origin v1.0.0
+
+# 5. Create GitHub release (see RELEASE.md for details)
+```
+
+### Release Checklist
+
+- [ ] All tests passing (`npm test`)
+- [ ] Version bumped in `package.json`
+- [ ] `CHANGELOG.md` updated with new version and changes
+- [ ] Documentation reviewed and updated
+- [ ] Changes committed and pushed
+- [ ] Git tag created and pushed
+- [ ] GitHub release created with all executables and docs
+- [ ] Release tested by downloading and running executables
+
+### What Gets Included in Releases
+
+When you run `npm run package`, these files are automatically included in the `build/` directory:
+- Executables for all platforms (Linux, macOS Intel/ARM, Windows)
+- `USER_GUIDE.md` - User installation and usage guide
+- `CHANGELOG.md` - Version history
+- `EXAMPLES.md` - Usage examples
+- `README.md` - Technical documentation
+
+All of these should be uploaded as release assets on GitHub.

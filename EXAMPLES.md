@@ -1,6 +1,7 @@
 # Sketch Engine MCP Server - Usage Examples & Prompts
 
-This document provides practical examples and suggested prompts for using the Sketch Engine MCP server with Claude Code.
+This document provides practical examples and suggested prompts for using the Sketch Engine MCP server with Claude
+ Code.
 
 ## Quick Start Prompts
 
@@ -35,7 +36,8 @@ This document provides practical examples and suggested prompts for using the Sk
 ## Available Corpora Examples
 
 ### Popular English Corpora
-- `preloaded/ententen21_tt31` - Latest English web corpus (2021)
+- `preloaded/ententen21_tt31` - Latest English
+-  web corpus (2021)
 - `preloaded/ententen20_tt31_1` - English web corpus (2020)
 - `preloaded/ententen18_tt31` - English web corpus (2018)
 
