@@ -122,12 +122,12 @@ The server implements automatic response caching and size management to prevent 
 
 3. **Review documentation** for accuracy:
    - `README.md` - Technical docs
-   - `USER_GUIDE.md` - User-facing installation guide
-   - `EXAMPLES.md` - Usage examples
+   - `docs/USER_GUIDE.md` - User-facing installation guide
+   - `docs/EXAMPLES.md` - Usage examples
 
 ### Creating a Release
 
-See [RELEASE.md](RELEASE.md) for complete step-by-step instructions.
+See [RELEASE.md](docs/RELEASE.md) for complete step-by-step instructions.
 
 **Quick reference:**
 ```bash
@@ -143,7 +143,7 @@ npm run package
 git tag -a v1.0.0 -m "Release version 1.0.0"
 git push origin v1.0.0
 
-# 5. Create GitHub release (see RELEASE.md for details)
+# 5. Create GitHub release (see docs/RELEASE.md for details)
 ```
 
 ### Release Checklist
@@ -161,9 +161,9 @@ git push origin v1.0.0
 
 When you run `npm run package`, these files are automatically included in the `build/` directory:
 - Executables for all platforms (Linux, macOS Intel/ARM, Windows)
-- `USER_GUIDE.md` - User installation and usage guide
+- `docs/USER_GUIDE.md` - User installation and usage guide
 - `CHANGELOG.md` - Version history
-- `EXAMPLES.md` - Usage examples
+- `docs/EXAMPLES.md` - Usage examples
 - `README.md` - Technical documentation
 
 All of these should be uploaded as release assets on GitHub.

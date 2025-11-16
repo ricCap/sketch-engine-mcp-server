@@ -262,4 +262,81 @@ describe('MCP Server Tools Integration', () => {
       expect(result).toEqual(mockResponses.frequencyDistribution);
     });
   });
+
+  describe('Tool: execute_cql_query', () => {
+    it('should execute CQL query with q parameter', async () => {
+      const params = {
+        corpname: 'test-corpus',
+        q: '[lemma="run"]',
+        pagesize: 10,
+        format: 'json' as const
+      };
+
+      mockClient.getConcordance.mockResolvedValue(mockResponses.concordance);
+
+      const { SketchEngineClient } = await import('../client.js');
+      const client = new SketchEngineClient(mockApiKey);
+      const result = await client.getConcordance(params);
+
+      expect(mockClient.getConcordance).toHaveBeenCalledWith(params);
+      expect(result).toEqual(mockResponses.concordance);
+    });
+
+    it('should execute CQL query with json parameter', async () => {
+      const params = {
+        corpname: 'test-corpus',
+        json: '{"q": "[lemma=\\"run\\"]"}',
+        pagesize: 10,
+        format: 'json' as const
+      };
+
+      mockClient.getConcordance.mockResolvedValue(mockResponses.concordance);
+
+      const { SketchEngineClient } = await import('../client.js');
+      const client = new SketchEngineClient(mockApiKey);
+      const result = await client.getConcordance(params);
+
+      expect(mockClient.getConcordance).toHaveBeenCalledWith(params);
+      expect(result).toEqual(mockResponses.concordance);
+    });
+
+    it('should handle optional parameters (usesubcorp, attrs, refs)', async () => {
+      const params = {
+        corpname: 'test-corpus',
+        q: '[lemma="run"]',
+        pagesize: 10,
+        usesubcorp: 'test-subcorp',
+        attrs: 'word,lemma,tag',
+        refs: 'doc.id',
+        format: 'json' as const
+      };
+
+      mockClient.getConcordance.mockResolvedValue(mockResponses.concordance);
+
+      const { SketchEngineClient } = await import('../client.js');
+      const client = new SketchEngineClient(mockApiKey);
+      const result = await client.getConcordance(params);
+
+      expect(mockClient.getConcordance).toHaveBeenCalledWith(params);
+      expect(result).toEqual(mockResponses.concordance);
+    });
+
+    it('should handle complex CQL queries', async () => {
+      const params = {
+        corpname: 'test-corpus',
+        q: '[lemma="get" & tag="V.*"]',
+        pagesize: 20,
+        format: 'json' as const
+      };
+
+      mockClient.getConcordance.mockResolvedValue(mockResponses.concordance);
+
+      const { SketchEngineClient } = await import('../client.js');
+      const client = new SketchEngineClient(mockApiKey);
+      const result = await client.getConcordance(params);
+
+      expect(mockClient.getConcordance).toHaveBeenCalledWith(params);
+      expect(result).toEqual(mockResponses.concordance);
+    });
+  });
 });

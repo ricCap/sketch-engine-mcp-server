@@ -178,7 +178,7 @@ npm start
 "Show me a concordance search for 'climate change'"
 ```
 
-📖 **For comprehensive examples, suggested prompts, and detailed workflows, see [EXAMPLES.md](EXAMPLES.md)**
+📖 **For comprehensive examples, suggested prompts, and detailed workflows, see [EXAMPLES.md](docs/EXAMPLES.md)**
 
 ### API Parameter Examples
 

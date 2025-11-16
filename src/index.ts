@@ -87,8 +87,8 @@ const CQLQuerySchema = z.object({
   attrs: z.string().optional().describe("Positional attributes to display"),
   refs: z.string().optional().describe("Structural attributes (metadata) to display"),
   format: z.enum(["json", "txt"]).default("json").describe("Response format"),
-}).refine(data => data.q || data.json, {
-  message: "Either 'q' or 'json' parameter must be provided",
+}).refine(data => (data.q && !data.json) || (!data.q && data.json), {
+  message: "Exactly one of 'q' or 'json' must be provided (not both, not neither)",
 });
 
 // Helper functions for response management
