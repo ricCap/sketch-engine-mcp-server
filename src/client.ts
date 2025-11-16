@@ -12,6 +12,7 @@ export class SketchEngineClient {
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
+        "Accept": "application/json",
       },
     });
   }
@@ -42,7 +43,7 @@ export class SketchEngineClient {
 
   async getConcordance(params: paths["/search/concordance"]["get"]["parameters"]["query"]) {
     const { data, error } = await this.client.GET("/search/concordance", {
-      params: { query: params }
+      params: { query: { ...params, action: "concordance" } }
     });
 
     if (error) {

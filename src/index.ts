@@ -40,8 +40,7 @@ const WordlistSchema = z.object({
 const ConcordanceSchema = z.object({
   corpname: z.string().describe("Name of the corpus"),
   q: z.string().describe("Query string"),
-  pagesize: z.number().default(40).describe("Number of concordance lines"),
-  format: z.enum(["json", "txt"]).default("json").describe("Response format"),
+  pagesize: z.number().optional().describe("Number of concordance lines"),
 });
 
 const WordSketchSchema = z.object({
@@ -82,11 +81,10 @@ const CQLQuerySchema = z.object({
   corpname: z.string().describe("Name of the corpus"),
   q: z.string().optional().describe("CQL query string. Examples: [lemma=\"run\"], [word=\"the\"], [tag=\"NN.*\"], [lemma=\"get\" & tag=\"V.*\"]"),
   json: z.string().optional().describe("JSON parameter for complex queries with filters, sorts, or parallel concordances"),
-  pagesize: z.number().optional().default(40).describe("Number of concordance lines to return"),
+  pagesize: z.number().optional().describe("Number of concordance lines to return"),
   usesubcorp: z.string().optional().describe("Name of subcorpus"),
   attrs: z.string().optional().describe("Positional attributes to display"),
   refs: z.string().optional().describe("Structural attributes (metadata) to display"),
-  format: z.enum(["json", "txt"]).default("json").describe("Response format"),
 }).refine(data => (data.q && !data.json) || (!data.q && data.json), {
   message: "Exactly one of 'q' or 'json' must be provided (not both, not neither)",
 });
@@ -304,14 +302,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
             },
             pagesize: {
               type: "number",
-              default: 40,
               description: "Number of concordance lines to return",
-            },
-            format: {
-              type: "string",
-              enum: ["json", "txt"],
-              default: "json",
-              description: "Response format",
             },
           },
           required: ["corpname", "q"],
@@ -474,7 +465,6 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
             },
             pagesize: {
               type: "number",
-              default: 40,
               description: "Number of concordance lines to return",
             },
             usesubcorp: {
@@ -488,12 +478,6 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
             refs: {
               type: "string",
               description: "Structural attributes (metadata) to display (optional)",
-            },
-            format: {
-              type: "string",
-              enum: ["json", "txt"],
-              default: "json",
-              description: "Response format",
             },
           },
           required: ["corpname"],
