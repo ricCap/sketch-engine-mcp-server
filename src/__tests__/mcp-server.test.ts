@@ -70,7 +70,9 @@ describe('MCP Server Tools Integration', () => {
       expect(mockClient.getWordlist).toHaveBeenCalledWith(testParams.wordlist);
       expect(result).toEqual(mockResponses.wordlist);
       expect(result.items).toHaveLength(5);
+      // @ts-expect-error - Mock response structure
       expect(result.items[0]).toHaveProperty('str', 'the');
+      // @ts-expect-error - Mock response structure
       expect(result.items[0]).toHaveProperty('frq', 50000);
     });
 
@@ -97,8 +99,11 @@ describe('MCP Server Tools Integration', () => {
       expect(mockClient.getConcordance).toHaveBeenCalledWith(testParams.concordance);
       expect(result).toEqual(mockResponses.concordance);
       expect(result.Lines).toHaveLength(2);
+      // @ts-expect-error - Mock response structure
       expect(result.Lines[0]).toHaveProperty('Kwic');
+      // @ts-expect-error - Mock response structure
       expect(result.Lines[0]).toHaveProperty('Left');
+      // @ts-expect-error - Mock response structure
       expect(result.Lines[0]).toHaveProperty('Right');
     });
   });
@@ -114,7 +119,9 @@ describe('MCP Server Tools Integration', () => {
       expect(mockClient.getWordSketch).toHaveBeenCalledWith(testParams.wordSketch);
       expect(result).toEqual(mockResponses.wordSketch);
       expect(result.Gramrels).toHaveLength(2);
+      // @ts-expect-error - Mock response structure
       expect(result.Gramrels[0]).toHaveProperty('name', 'object');
+      // @ts-expect-error - Mock response structure
       expect(result.Gramrels[0].Words).toHaveLength(2);
     });
   });
@@ -131,7 +138,9 @@ describe('MCP Server Tools Integration', () => {
       expect(result).toEqual(mockResponses.corpora);
       expect(Array.isArray(result)).toBe(true);
       expect(result).toHaveLength(2);
+      // @ts-expect-error - Mock response structure
       expect(result[0]).toHaveProperty('corpname');
+      // @ts-expect-error - Mock response structure
       expect(result[0]).toHaveProperty('name');
     });
   });
@@ -146,8 +155,11 @@ describe('MCP Server Tools Integration', () => {
 
       expect(mockClient.getFrequencyDistribution).toHaveBeenCalledWith(testParams.frequencyDistribution);
       expect(result).toEqual(mockResponses.frequencyDistribution);
+      // @ts-expect-error - Mock response structure
       expect(result.Items).toHaveLength(3);
+      // @ts-expect-error - Mock response structure
       expect(result.Items[0]).toHaveProperty('frq');
+      // @ts-expect-error - Mock response structure
       expect(result.Items[0]).toHaveProperty('norm');
     });
 
@@ -180,9 +192,13 @@ describe('MCP Server Tools Integration', () => {
 
       expect(mockClient.getKeywords).toHaveBeenCalledWith(testParams.keywords);
       expect(result).toEqual(mockResponses.keywords);
+      // @ts-expect-error - Mock response structure
       expect(result.Items).toHaveLength(3);
+      // @ts-expect-error - Mock response structure
       expect(result.Items[0]).toHaveProperty('str', 'academic');
+      // @ts-expect-error - Mock response structure
       expect(result.Items[0]).toHaveProperty('score');
+      // @ts-expect-error - Mock response structure
       expect(result.Items[0]).toHaveProperty('frq');
     });
   });
@@ -198,8 +214,11 @@ describe('MCP Server Tools Integration', () => {
       expect(mockClient.getCollocations).toHaveBeenCalledWith(testParams.collocations);
       expect(result).toEqual(mockResponses.collocations);
       expect(result.Items).toHaveLength(3);
+      // @ts-expect-error - Mock response structure
       expect(result.Items[0]).toHaveProperty('word', 'strong');
+      // @ts-expect-error - Mock response structure
       expect(result.Items[0]).toHaveProperty('score');
+      // @ts-expect-error - Mock response structure
       expect(result.Items[0]).toHaveProperty('frq');
     });
   });

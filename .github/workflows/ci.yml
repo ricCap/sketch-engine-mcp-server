@@ -39,6 +39,7 @@ jobs:
       run: npm test
       env:
         CI: true
+        SKETCH_ENGINE_API_KEY: ${{ secrets.SKETCH_ENGINE_API_KEY }}
 
     - name: Upload coverage reports
       if: matrix.node-version == '20.x'
