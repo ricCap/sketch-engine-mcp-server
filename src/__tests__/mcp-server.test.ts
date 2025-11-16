@@ -70,7 +70,9 @@ describe('MCP Server Tools Integration', () => {
       expect(mockClient.getWordlist).toHaveBeenCalledWith(testParams.wordlist);
       expect(result).toEqual(mockResponses.wordlist);
       expect(result.items).toHaveLength(5);
+      // @ts-expect-error - Mock response structure
       expect(result.items[0]).toHaveProperty('str', 'the');
+      // @ts-expect-error - Mock response structure
       expect(result.items[0]).toHaveProperty('frq', 50000);
     });
 
@@ -97,8 +99,11 @@ describe('MCP Server Tools Integration', () => {
       expect(mockClient.getConcordance).toHaveBeenCalledWith(testParams.concordance);
       expect(result).toEqual(mockResponses.concordance);
       expect(result.Lines).toHaveLength(2);
+      // @ts-expect-error - Mock response structure
       expect(result.Lines[0]).toHaveProperty('Kwic');
+      // @ts-expect-error - Mock response structure
       expect(result.Lines[0]).toHaveProperty('Left');
+      // @ts-expect-error - Mock response structure
       expect(result.Lines[0]).toHaveProperty('Right');
     });
   });
@@ -114,7 +119,9 @@ describe('MCP Server Tools Integration', () => {
       expect(mockClient.getWordSketch).toHaveBeenCalledWith(testParams.wordSketch);
       expect(result).toEqual(mockResponses.wordSketch);
       expect(result.Gramrels).toHaveLength(2);
+      // @ts-expect-error - Mock response structure
       expect(result.Gramrels[0]).toHaveProperty('name', 'object');
+      // @ts-expect-error - Mock response structure
       expect(result.Gramrels[0].Words).toHaveLength(2);
     });
   });
@@ -131,7 +138,9 @@ describe('MCP Server Tools Integration', () => {
       expect(result).toEqual(mockResponses.corpora);
       expect(Array.isArray(result)).toBe(true);
       expect(result).toHaveLength(2);
+      // @ts-expect-error - Mock response structure
       expect(result[0]).toHaveProperty('corpname');
+      // @ts-expect-error - Mock response structure
       expect(result[0]).toHaveProperty('name');
     });
   });
@@ -146,8 +155,11 @@ describe('MCP Server Tools Integration', () => {
 
       expect(mockClient.getFrequencyDistribution).toHaveBeenCalledWith(testParams.frequencyDistribution);
       expect(result).toEqual(mockResponses.frequencyDistribution);
+      // @ts-expect-error - Mock response structure
       expect(result.Items).toHaveLength(3);
+      // @ts-expect-error - Mock response structure
       expect(result.Items[0]).toHaveProperty('frq');
+      // @ts-expect-error - Mock response structure
       expect(result.Items[0]).toHaveProperty('norm');
     });
 
@@ -180,9 +192,13 @@ describe('MCP Server Tools Integration', () => {
 
       expect(mockClient.getKeywords).toHaveBeenCalledWith(testParams.keywords);
       expect(result).toEqual(mockResponses.keywords);
+      // @ts-expect-error - Mock response structure
       expect(result.Items).toHaveLength(3);
+      // @ts-expect-error - Mock response structure
       expect(result.Items[0]).toHaveProperty('str', 'academic');
+      // @ts-expect-error - Mock response structure
       expect(result.Items[0]).toHaveProperty('score');
+      // @ts-expect-error - Mock response structure
       expect(result.Items[0]).toHaveProperty('frq');
     });
   });
@@ -198,8 +214,11 @@ describe('MCP Server Tools Integration', () => {
       expect(mockClient.getCollocations).toHaveBeenCalledWith(testParams.collocations);
       expect(result).toEqual(mockResponses.collocations);
       expect(result.Items).toHaveLength(3);
+      // @ts-expect-error - Mock response structure
       expect(result.Items[0]).toHaveProperty('word', 'strong');
+      // @ts-expect-error - Mock response structure
       expect(result.Items[0]).toHaveProperty('score');
+      // @ts-expect-error - Mock response structure
       expect(result.Items[0]).toHaveProperty('frq');
     });
   });
@@ -260,6 +279,83 @@ describe('MCP Server Tools Integration', () => {
 
       const result = await client.getFrequencyDistribution(freqParams);
       expect(result).toEqual(mockResponses.frequencyDistribution);
+    });
+  });
+
+  describe('Tool: execute_cql_query', () => {
+    it('should execute CQL query with q parameter', async () => {
+      const params = {
+        corpname: 'test-corpus',
+        q: '[lemma="run"]',
+        pagesize: 10,
+        format: 'json' as const
+      };
+
+      mockClient.getConcordance.mockResolvedValue(mockResponses.concordance);
+
+      const { SketchEngineClient } = await import('../client.js');
+      const client = new SketchEngineClient(mockApiKey);
+      const result = await client.getConcordance(params);
+
+      expect(mockClient.getConcordance).toHaveBeenCalledWith(params);
+      expect(result).toEqual(mockResponses.concordance);
+    });
+
+    it('should execute CQL query with json parameter', async () => {
+      const params = {
+        corpname: 'test-corpus',
+        json: '{"q": "[lemma=\\"run\\"]"}',
+        pagesize: 10,
+        format: 'json' as const
+      };
+
+      mockClient.getConcordance.mockResolvedValue(mockResponses.concordance);
+
+      const { SketchEngineClient } = await import('../client.js');
+      const client = new SketchEngineClient(mockApiKey);
+      const result = await client.getConcordance(params);
+
+      expect(mockClient.getConcordance).toHaveBeenCalledWith(params);
+      expect(result).toEqual(mockResponses.concordance);
+    });
+
+    it('should handle optional parameters (usesubcorp, attrs, refs)', async () => {
+      const params = {
+        corpname: 'test-corpus',
+        q: '[lemma="run"]',
+        pagesize: 10,
+        usesubcorp: 'test-subcorp',
+        attrs: 'word,lemma,tag',
+        refs: 'doc.id',
+        format: 'json' as const
+      };
+
+      mockClient.getConcordance.mockResolvedValue(mockResponses.concordance);
+
+      const { SketchEngineClient } = await import('../client.js');
+      const client = new SketchEngineClient(mockApiKey);
+      const result = await client.getConcordance(params);
+
+      expect(mockClient.getConcordance).toHaveBeenCalledWith(params);
+      expect(result).toEqual(mockResponses.concordance);
+    });
+
+    it('should handle complex CQL queries', async () => {
+      const params = {
+        corpname: 'test-corpus',
+        q: '[lemma="get" & tag="V.*"]',
+        pagesize: 20,
+        format: 'json' as const
+      };
+
+      mockClient.getConcordance.mockResolvedValue(mockResponses.concordance);
+
+      const { SketchEngineClient } = await import('../client.js');
+      const client = new SketchEngineClient(mockApiKey);
+      const result = await client.getConcordance(params);
+
+      expect(mockClient.getConcordance).toHaveBeenCalledWith(params);
+      expect(result).toEqual(mockResponses.concordance);
     });
   });
 });

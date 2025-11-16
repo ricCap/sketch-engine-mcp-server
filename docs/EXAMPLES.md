@@ -130,10 +130,36 @@ This document provides practical examples and suggested prompts for using the Sk
 ## Advanced Query Techniques
 
 ### Using CQL (Corpus Query Language)
+
+The `execute_cql_query` tool allows you to run arbitrary CQL queries. See the [Sketch Engine CQL documentation](https://www.sketchengine.eu/documentation/corpus-querying/) for full syntax reference.
+
+#### Basic CQL Patterns
 ```
-"Search for patterns like [lemma='get'] [pos='ADV'] [pos='ADJ'] to find 'get very tired' constructions"
-"Find all instances of the passive voice using POS tags"
-"Search for comparative constructions with 'more...than'"
+"Execute a CQL query to find all instances of the lemma 'run': [lemma=\"run\"]"
+"Search for the word 'technology' using CQL: [word=\"technology\"]"
+"Find all nouns using POS tags: [tag=\"NN.*\"]"
+"Find verbs in past tense: [tag=\"VBD\"]"
+```
+
+#### Combined Conditions
+```
+"Execute CQL query to find 'get' as a verb: [lemma=\"get\" & tag=\"V.*\"]"
+"Search for adjectives modifying nouns: [tag=\"JJ\"] [tag=\"NN.*\"]"
+"Find articles followed by nouns: [word=\"the\"] [tag=\"NN.*\"]"
+```
+
+#### Wildcards and Regex
+```
+"Use CQL to find words starting with 'un': [word=\"un.*\"]"
+"Search for all -ing forms: [word=\".*ing\"]"
+"Find words ending in 'tion': [word=\".*tion\"]"
+```
+
+#### Multi-word Patterns
+```
+"Execute CQL query to find 'very' followed by an adjective: [word=\"very\"] [tag=\"JJ\"]"
+"Search for 'more...than' constructions: [word=\"more\"] []{0,3} [word=\"than\"]"
+"Find passive voice constructions: [lemma=\"be\"] [tag=\"VBN\"]"
 ```
 
 ### Metadata-Based Searches

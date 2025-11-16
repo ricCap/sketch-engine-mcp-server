@@ -92,7 +92,7 @@ describe('SketchEngineClient', () => {
       const result = await client.getConcordance(testParams.concordance);
 
       expect(mockClient.GET).toHaveBeenCalledWith('/search/concordance', {
-        params: { query: testParams.concordance }
+        params: { query: { ...testParams.concordance, action: "concordance" } }
       });
       expect(result).toEqual(mockResponses.concordance);
     });
