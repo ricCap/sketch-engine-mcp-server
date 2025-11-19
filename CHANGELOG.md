@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2025-11-19
+
 ### Added
 - USER_GUIDE.md with comprehensive installation and usage instructions
 - CHANGELOG.md to track version history
@@ -98,5 +100,6 @@ We use [Semantic Versioning](https://semver.org/):
 
 Check this file with each new release to see what's changed, improved, or fixed!
 
-[Unreleased]: https://github.com/YOUR_USERNAME/SketchEngineMCP/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/YOUR_USERNAME/SketchEngineMCP/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/YOUR_USERNAME/SketchEngineMCP/compare/v1.0.0...v0.1.0
 [1.0.0]: https://github.com/YOUR_USERNAME/SketchEngineMCP/releases/tag/v1.0.0
