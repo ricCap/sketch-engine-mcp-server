@@ -176,6 +176,33 @@ describe('SketchEngineClient', () => {
     });
   });
 
+  describe('getWordSketchDiff', () => {
+    it('should fetch word sketch diff successfully', async () => {
+      mockClient.GET.mockResolvedValue({
+        data: mockResponses.wordSketchDiff,
+        error: undefined
+      });
+
+      const result = await client.getWordSketchDiff(testParams.wordSketchDiff);
+
+      expect(mockClient.GET).toHaveBeenCalledWith('/search/wsdiff', {
+        params: { query: testParams.wordSketchDiff }
+      });
+      expect(result).toEqual(mockResponses.wordSketchDiff);
+    });
+
+    it('should handle API error', async () => {
+      mockClient.GET.mockResolvedValue({
+        data: undefined,
+        error: 'Invalid lemma'
+      });
+
+      await expect(client.getWordSketchDiff(testParams.wordSketchDiff)).rejects.toThrow(
+        'API Error: Invalid lemma'
+      );
+    });
+  });
+
   describe('error handling', () => {
     it('should handle network errors gracefully', async () => {
       mockClient.GET.mockRejectedValue(new Error('Network error'));

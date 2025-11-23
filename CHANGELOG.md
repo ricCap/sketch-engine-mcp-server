@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `get_word_sketch_diff` tool for comparing two words/lemmas via their collocations (#13)
+  - Support for three comparison modes: lemma comparison (default), word form comparison, and subcorpus comparison
+  - Parameter validation ensures correct parameter dependencies (wordform1/2 for word form mode, subcorp1/2 for subcorpus mode)
+  - Optional parameters for fine-tuning results: minfreq, maxcommon, maxexclusive, separate_blocks
+  - Part of speech filtering with lpos parameter
+
 ## [0.2.0] - 2025-11-23
 
 ### Added

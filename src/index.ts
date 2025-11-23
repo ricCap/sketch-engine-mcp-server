@@ -103,7 +103,20 @@ const WordSketchDiffSchema = z.object({
   maxexclusive: z.number().optional().describe("Maximum number of exclusive collocations per word"),
   separate_blocks: z.boolean().optional().describe("Separate collocations into blocks by grammatical relation"),
   format: z.enum(["json", "txt"]).default("json").describe("Response format"),
-});
+}).refine(
+  data => {
+    if (data.diff_by === 'word form') {
+      return data.wordform1 && data.wordform2;
+    }
+    if (data.diff_by === 'subcorpus') {
+      return data.subcorp1 && data.subcorp2;
+    }
+    return true;
+  },
+  {
+    message: "When diff_by='word form', both wordform1 and wordform2 are required. When diff_by='subcorpus', both subcorp1 and subcorp2 are required.",
+  }
+);
 
 // Helper functions for response management
 function generateCacheKey(toolName: string, params: any): string {
