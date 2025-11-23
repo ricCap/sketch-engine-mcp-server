@@ -7,6 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2025-11-23
+
+### Added
+- Node.js 21+ Single Executable Applications (SEA) support for secure, standalone deployment
+- Standalone executables with embedded Node.js runtime (no Node.js installation required)
+- `.nvmrc` file for consistent Node.js version management (Node.js 25)
+- `scripts/build-sea.sh` automated build script for creating platform-specific executables
+- `sea-config.json` configuration file for SEA blob generation
+- Documentation update policy in CLAUDE.md requiring docs updates before PR finalization
+- Cross-platform build instructions and performance trade-off documentation
+- Enhanced security with official Node.js feature (addresses CVE-2024-24828)
+
+### Changed
+- **BREAKING**: Minimum Node.js version requirement increased from 18+ to 21+
+- Build system migrated from deprecated `pkg` package to Node.js SEA
+- CI testing matrix updated from [20.x, 25.x] to [21.x, 25.x]
+- esbuild target changed from node25 to node21 for better compatibility
+- GitHub Actions `build-executables.yml` completely rewritten for SEA multi-platform builds
+- Comprehensive README.md updates with SEA information, security notes, and installation guide
+- CLAUDE.md updated with SEA build process, performance considerations, and documentation policy
+- Build script error handling improved with explicit error messages
+
+### Removed
+- `pkg` package and 87 dependencies (deprecated, security vulnerability CVE-2024-24828)
+
+### Fixed
+- CVE-2024-24828: Local Privilege Escalation vulnerability in deprecated pkg package
+- High severity vulnerability in axios (via dependabot)
+- Moderate severity vulnerability in js-yaml (via dependabot)
+
+### Security
+- Enhanced security by removing deprecated pkg package (CVE-2024-24828)
+- Smaller attack surface using official Node.js SEA feature instead of third-party packaging
+- No external runtime dependencies in executables
+
 ## [0.1.1] - 2025-11-23
 
 ### Added
@@ -92,7 +127,8 @@ We use [Semantic Versioning](https://semver.org/):
 
 Check this file with each new release to see what's changed, improved, or fixed!
 
-[Unreleased]: https://github.com/ricCap/sketch-engine-mcp-server/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/ricCap/sketch-engine-mcp-server/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/ricCap/sketch-engine-mcp-server/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/ricCap/sketch-engine-mcp-server/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/ricCap/sketch-engine-mcp-server/compare/v1.0.0...v0.1.0
 [1.0.0]: https://github.com/ricCap/sketch-engine-mcp-server/releases/tag/v1.0.0
