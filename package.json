@@ -6,8 +6,8 @@
   "type": "module",
   "scripts": {
     "build": "tsc",
-    "bundle": "esbuild dist/index.js --bundle --platform=node --target=node18 --outfile=dist/bundle.js --format=cjs",
-    "package": "npm run build && npm run bundle && pkg dist/bundle.js --targets node18-linux-x64,node18-macos-x64,node18-macos-arm64,node18-win-x64 --output build/sketch-engine-mcp && npm run copy-docs",
+    "bundle": "esbuild dist/index.js --bundle --platform=node --target=node25 --outfile=dist/bundle.js --format=cjs",
+    "package": "bash scripts/build-sea.sh",
     "copy-docs": "cp docs/USER_GUIDE.md CHANGELOG.md docs/EXAMPLES.md README.md build/ 2>/dev/null || true",
     "prepare-release": "npm run package && npm run create-release-archives",
     "create-release-archives": "cd build && for file in sketch-engine-mcp-*; do tar -czf \"${file}.tar.gz\" \"$file\" USER_GUIDE.md CHANGELOG.md EXAMPLES.md README.md 2>/dev/null || zip -q \"${file}.zip\" \"$file\" USER_GUIDE.md CHANGELOG.md EXAMPLES.md README.md; done",
@@ -19,15 +19,6 @@
     "test:coverage:badges": "jest --coverage && jest-coverage-badges",
     "update-api-spec": "curl -o openapi.yaml https://www.sketchengine.eu/apidoc/openapi.yaml",
     "generate-client": "npm run update-api-spec && echo 'OpenAPI spec updated. Client regeneration would require OpenAPI Generator.'"
-  },
-  "pkg": {
-    "outputPath": "build",
-    "targets": [
-      "node18-linux-x64",
-      "node18-macos-x64",
-      "node18-macos-arm64",
-      "node18-win-x64"
-    ]
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",
@@ -43,9 +34,12 @@
     "jest-coverage-badges": "^1.1.2",
     "openapi-fetch": "^0.14.0",
     "openapi-typescript": "^7.9.1",
-    "pkg": "^5.8.1",
+    "postject": "^1.0.0-alpha.6",
     "ts-jest": "^29.4.1",
     "tsx": "^4.0.0",
     "typescript": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=21.0.0"
   }
 }

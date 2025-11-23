@@ -102,6 +102,44 @@ The server implements automatic response caching and size management to prevent 
 - Server runs on stdio transport for MCP communication
 - Cache files are persistent across server restarts
 
+## Building Executables
+
+The project uses **Node.js Single Executable Applications (SEA)** to create standalone executables that don't require Node.js installation on the target system.
+
+### Requirements
+- **Node.js 21+** (tested with Node.js 25)
+- For cross-platform builds: Build on each target platform or use CI/CD with platform-specific runners
+
+### Build Process
+The build process is automated via the `scripts/build-sea.sh` script:
+
+```bash
+# Build executable for current platform
+npm run package
+```
+
+This will:
+1. Compile TypeScript to JavaScript (`npm run build`)
+2. Bundle with esbuild (`npm run bundle`)
+3. Generate SEA preparation blob using `sea-config.json`
+4. Copy the Node.js binary for the current platform
+5. Inject the blob using `postject`
+6. Sign the binary (macOS only)
+7. Copy documentation files
+
+### Configuration Files
+- `sea-config.json`: SEA configuration (main script, output blob, options)
+- `scripts/build-sea.sh`: Build script that handles the entire SEA process
+
+### Platform-Specific Notes
+- **macOS**: Requires code signing (handled automatically)
+- **Linux**: No special requirements
+- **Windows**: Cross-compilation not supported; must build on Windows
+- **Cross-platform**: Set `useCodeCache: false` and `useSnapshot: false` in `sea-config.json`
+
+### Security Note
+This migration from the deprecated `pkg` package addresses **CVE-2024-24828** (Local Privilege Escalation vulnerability). Node.js SEA is the officially recommended replacement.
+
 ## Release Process
 
 ### Before Every Release
@@ -160,10 +198,12 @@ git push origin v1.0.0
 ### What Gets Included in Releases
 
 When you run `npm run package`, these files are automatically included in the `build/` directory:
-- Executables for all platforms (Linux, macOS Intel/ARM, Windows)
+- Executable for current platform only (use CI/CD for multi-platform builds)
 - `docs/USER_GUIDE.md` - User installation and usage guide
 - `CHANGELOG.md` - Version history
 - `docs/EXAMPLES.md` - Usage examples
 - `README.md` - Technical documentation
 
-All of these should be uploaded as release assets on GitHub.
+**Note**: Unlike the deprecated `pkg` package, Node.js SEA requires building on each target platform. Use GitHub Actions CI/CD workflows to build for all platforms (Linux, macOS Intel/ARM, Windows).
+
+All built executables and documentation should be uploaded as release assets on GitHub.
