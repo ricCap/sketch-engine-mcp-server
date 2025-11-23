@@ -3,5 +3,8 @@
   "output": "dist/sea-prep.blob",
   "disableExperimentalSEAWarning": true,
   "useSnapshot": false,
-  "useCodeCache": false
+  "useCodeCache": false,
+  "_comment_useSnapshot": "Disabled for cross-platform compatibility. Snapshots are platform-specific and cannot be used when building on different platforms than the target.",
+  "_comment_useCodeCache": "Disabled for cross-platform compatibility. Code cache is platform-specific. Enabling this would prevent builds from one platform running on another.",
+  "_comment_performance": "Trade-off: Disabling snapshot and code cache slightly increases startup time (~50-100ms) and initial memory usage, but ensures executables work across all platforms. For production use on a single platform, these can be enabled for better performance."
 }

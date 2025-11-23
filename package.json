@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "tsc",
-    "bundle": "esbuild dist/index.js --bundle --platform=node --target=node25 --outfile=dist/bundle.js --format=cjs",
+    "bundle": "esbuild dist/index.js --bundle --platform=node --target=node21 --outfile=dist/bundle.js --format=cjs",
     "package": "bash scripts/build-sea.sh",
     "copy-docs": "cp docs/USER_GUIDE.md CHANGELOG.md docs/EXAMPLES.md README.md build/ 2>/dev/null || true",
     "prepare-release": "npm run package && npm run create-release-archives",

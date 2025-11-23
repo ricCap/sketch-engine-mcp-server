@@ -98,9 +98,13 @@ case "$PLATFORM" in
         ;;
 
     msys*|mingw*|cygwin*)
+        # Windows build (recommended: use CI/CD or build via WSL for better compatibility)
         OUTPUT="build/sketch-engine-mcp-win-x64.exe"
 
-        # Copy node binary
+        echo -e "${YELLOW}Note:${NC} Building on Windows native environment"
+        echo "For better compatibility, consider building via CI/CD or WSL"
+
+        # Copy node binary (using Node.js to handle Windows path separators)
         node -e "require('fs').copyFileSync(process.execPath, '$OUTPUT')"
 
         # Inject blob
@@ -111,15 +115,21 @@ case "$PLATFORM" in
         ;;
 
     *)
-        echo -e "${RED}Warning: Unknown platform $PLATFORM${NC}"
-        echo "You may need to build manually for your platform"
+        echo -e "${RED}Error: Unknown platform $PLATFORM${NC}"
+        echo "Supported platforms: darwin (macOS), linux, windows (via MSYS/MinGW/Cygwin)"
+        echo "Please build on a supported platform or use CI/CD"
+        exit 1
         ;;
 esac
 
 # Step 5: Copy documentation
 echo -e "\n${YELLOW}Step 5: Copying documentation...${NC}"
-cp docs/USER_GUIDE.md CHANGELOG.md docs/EXAMPLES.md README.md build/ 2>/dev/null || true
-echo -e "${GREEN}✓${NC} Documentation copied"
+if cp docs/USER_GUIDE.md CHANGELOG.md docs/EXAMPLES.md README.md build/ 2>/dev/null; then
+    echo -e "${GREEN}✓${NC} Documentation copied"
+else
+    echo -e "${YELLOW}⚠${NC} Warning: Some documentation files could not be copied"
+    echo "This is not critical, but release artifacts will be missing documentation"
+fi
 
 # Summary
 echo -e "\n${GREEN}=================================================="

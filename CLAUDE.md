@@ -132,10 +132,32 @@ This will:
 - `scripts/build-sea.sh`: Build script that handles the entire SEA process
 
 ### Platform-Specific Notes
-- **macOS**: Requires code signing (handled automatically)
+- **macOS**: Requires code signing (handled automatically during build)
 - **Linux**: No special requirements
-- **Windows**: Cross-compilation not supported; must build on Windows
-- **Cross-platform**: Set `useCodeCache: false` and `useSnapshot: false` in `sea-config.json`
+- **Windows**:
+  - Cross-compilation not supported; must build on Windows
+  - Recommended: Build via CI/CD (GitHub Actions) or WSL for better compatibility
+  - Native Windows builds use Node.js to handle path separators correctly
+
+### Performance Trade-offs
+
+The SEA configuration (`sea-config.json`) disables startup snapshots and code cache for cross-platform compatibility:
+
+- **`useSnapshot: false`**: Snapshots are platform-specific (architecture + OS)
+  - Disabled to ensure executables work across different platforms
+  - Trade-off: ~50-100ms slower startup time
+
+- **`useCodeCache: false`**: V8 code cache is platform-specific
+  - Disabled to prevent incompatibility between build and target platforms
+  - Trade-off: Slightly higher initial memory usage and JIT compilation time
+
+**For platform-specific production builds**: If you only target one platform, enable these features for better performance:
+```json
+{
+  "useSnapshot": true,
+  "useCodeCache": true
+}
+```
 
 ### Security Note
 This migration from the deprecated `pkg` package addresses **CVE-2024-24828** (Local Privilege Escalation vulnerability). Node.js SEA is the officially recommended replacement.
