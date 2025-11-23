@@ -11,8 +11,7 @@ import { SketchEngineClient } from "./client.js";
 import type { paths } from "./types/sketch-engine-api.js";
 import { createHash } from "crypto";
 import { writeFileSync, existsSync, mkdirSync } from "fs";
-import { join, dirname } from "path";
-import { fileURLToPath } from "url";
+import { join } from "path";
 import { cwd } from "process";
 
 const MAX_RESPONSE_TOKENS = 20000; // Conservative limit below 25k
