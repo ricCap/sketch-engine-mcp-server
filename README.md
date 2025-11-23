@@ -2,7 +2,15 @@
 
 This MCP (Model Context Protocol) server provides access to the Sketch Engine API for corpus linguistics and text analysis.
 
-## Setup
+Built with **Node.js 21+ Single Executable Applications (SEA)** for secure, standalone deployment.
+
+## Quick Start
+
+**No Node.js required for running!** Download the pre-built executable for your platform from the [releases page](https://github.com/ricCap/sketch-engine-mcp-server/releases).
+
+### For Developers
+
+Building from source requires **Node.js 21+**:
 
 1. Install dependencies:
 ```bash
@@ -24,15 +32,21 @@ npm run build
 
 ## Installation Options
 
-### Option 1: Download Pre-built Executable (Recommended - No Node.js Required!)
+### Option 1: Download Pre-built Executable (Recommended)
 
-Download the standalone executable for your platform from the [releases page](https://github.com/YOUR_USERNAME/SketchEngineMCP/releases):
+Download the standalone executable for your platform from the [releases page](https://github.com/ricCap/sketch-engine-mcp-server/releases):
 - **Linux (x64)**: `sketch-engine-mcp-linux-x64`
 - **macOS (Intel)**: `sketch-engine-mcp-macos-x64`
 - **macOS (Apple Silicon)**: `sketch-engine-mcp-macos-arm64`
 - **Windows (x64)**: `sketch-engine-mcp-win-x64.exe`
 
-**These are standalone executables with Node.js runtime included - no Node.js installation required!**
+**Standalone executables with Node.js runtime included - no Node.js installation required!**
+
+Built with Node.js 21+ Single Executable Applications (SEA) for:
+- ✅ Enhanced security (addresses CVE-2024-24828)
+- ✅ No external dependencies
+- ✅ Smaller attack surface
+- ✅ Official Node.js feature (no deprecated packages)
 
 Make it executable (Linux/macOS only):
 ```bash
@@ -41,15 +55,18 @@ chmod +x sketch-engine-mcp-linux-x64
 
 ### Option 2: Build from Source
 
-Requires Node.js 18+ installed:
+**Requirements**: Node.js 21+ (tested with Node.js 25)
+
 ```bash
-git clone https://github.com/YOUR_USERNAME/SketchEngineMCP.git
-cd SketchEngineMCP
+git clone https://github.com/ricCap/sketch-engine-mcp-server.git
+cd sketch-engine-mcp-server
 npm install
 npm run package
 ```
 
-The standalone executables will be in the `build/` directory.
+The standalone executable for your current platform will be in the `build/` directory.
+
+**Note**: Node.js SEA requires building on each target platform. For cross-platform builds, use the GitHub Actions workflow or build on each platform individually.
 
 ## Configure with Claude Desktop
 
@@ -74,13 +91,13 @@ To use this MCP server with Claude Desktop, add the following configuration to y
 }
 ```
 
-### Using Source Build (Requires Node.js):
+### Using Source Build (Development - Requires Node.js 21+):
 ```json
 {
   "mcpServers": {
     "sketch-engine": {
       "command": "node",
-      "args": ["/path/to/SketchEngineMCP/dist/index.js"],
+      "args": ["/path/to/sketch-engine-mcp-server/dist/index.js"],
       "env": {
         "SKETCH_ENGINE_API_KEY": "your_api_key_here"
       }
@@ -89,7 +106,7 @@ To use this MCP server with Claude Desktop, add the following configuration to y
 }
 ```
 
-Replace the path with the actual location of your executable and `your_api_key_here` with your actual Sketch Engine API key.
+Replace the path with the actual location of your executable/source and `your_api_key_here` with your actual Sketch Engine API key.
 
 After adding this configuration, restart Claude Desktop to load the MCP server.
 
@@ -123,13 +140,13 @@ nano ~/.config/Claude/claude_desktop_config.json
 }
 ```
 
-Or using source build (requires Node.js):
+Or using source build (development only - requires Node.js 21+):
 ```json
 {
   "mcpServers": {
     "sketch-engine": {
       "command": "node",
-      "args": ["/path/to/SketchEngineMCP/dist/index.js"],
+      "args": ["/path/to/sketch-engine-mcp-server/dist/index.js"],
       "env": {
         "SKETCH_ENGINE_API_KEY": "your_api_key_here"
       }
@@ -138,7 +155,7 @@ Or using source build (requires Node.js):
 }
 ```
 
-4. **Restart Claude Code CLI** to load the new MCP server
+4. **Start or restart Claude Code CLI** to load the new MCP server
 
 ### Verify the server is working:
 - List available corpora: "use sketch-engine to list available corpora"
@@ -251,3 +268,54 @@ The server includes comprehensive error handling for:
 - Authentication failures
 
 All errors are returned with descriptive messages to help diagnose issues.
+
+## Technology & Security
+
+### Single Executable Applications (SEA)
+
+This server uses **Node.js 21+ Single Executable Applications** to create standalone executables:
+
+- **Official Node.js Feature**: Native support since Node.js 21
+- **Security**: Addresses CVE-2024-24828 (Local Privilege Escalation in deprecated `pkg` package)
+- **No Dependencies**: Full Node.js runtime embedded in executable
+- **Cross-Platform**: Build on each target platform for optimal compatibility
+
+### Build Process
+
+Executables are built using:
+1. **TypeScript compilation** → JavaScript
+2. **esbuild bundling** → Single bundle file
+3. **SEA blob generation** → Platform-specific blob
+4. **Binary injection** → Inject blob into Node.js binary
+5. **Code signing** → Sign executable (macOS automatic)
+
+### Performance Considerations
+
+The SEA configuration prioritizes **cross-platform compatibility** over maximum performance:
+- `useSnapshot: false` - Snapshots are platform-specific
+- `useCodeCache: false` - Code cache is platform-specific
+
+**Trade-off**: ~50-100ms slower startup time, but executables work across all platforms built by CI/CD.
+
+For platform-specific optimized builds, enable these features in `sea-config.json`.
+
+## Development
+
+See [CLAUDE.md](CLAUDE.md) for comprehensive development documentation including:
+- Building executables with Node.js SEA
+- Platform-specific notes
+- Performance optimization options
+- CI/CD workflows
+- Release process
+
+## Contributing
+
+Contributions are welcome! Please ensure:
+- Node.js 21+ for development
+- All tests pass: `npm test`
+- Documentation is updated
+- Code follows existing style
+
+## License
+
+See LICENSE file for details.
