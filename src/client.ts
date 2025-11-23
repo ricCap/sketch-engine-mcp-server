@@ -110,4 +110,16 @@ export class SketchEngineClient {
 
     return data;
   }
+
+  async getWordSketchDiff(params: paths["/search/wsdiff"]["get"]["parameters"]["query"]) {
+    const { data, error } = await this.client.GET("/search/wsdiff", {
+      params: { query: params }
+    });
+
+    if (error) {
+      throw new Error(`API Error: ${error}`);
+    }
+
+    return data;
+  }
 }
