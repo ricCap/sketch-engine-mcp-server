@@ -102,7 +102,79 @@ The server implements automatic response caching and size management to prevent 
 - Server runs on stdio transport for MCP communication
 - Cache files are persistent across server restarts
 
+## Building Executables
+
+The project uses **Node.js Single Executable Applications (SEA)** to create standalone executables that don't require Node.js installation on the target system.
+
+### Requirements
+- **Node.js 21+** (tested with Node.js 25)
+- For cross-platform builds: Build on each target platform or use CI/CD with platform-specific runners
+
+### Build Process
+The build process is automated via the `scripts/build-sea.sh` script:
+
+```bash
+# Build executable for current platform
+npm run package
+```
+
+This will:
+1. Compile TypeScript to JavaScript (`npm run build`)
+2. Bundle with esbuild (`npm run bundle`)
+3. Generate SEA preparation blob using `sea-config.json`
+4. Copy the Node.js binary for the current platform
+5. Inject the blob using `postject`
+6. Sign the binary (macOS only)
+7. Copy documentation files
+
+### Configuration Files
+- `sea-config.json`: SEA configuration (main script, output blob, options)
+- `scripts/build-sea.sh`: Build script that handles the entire SEA process
+
+### Platform-Specific Notes
+- **macOS**: Requires code signing (handled automatically during build)
+- **Linux**: No special requirements
+- **Windows**:
+  - Cross-compilation not supported; must build on Windows
+  - Recommended: Build via CI/CD (GitHub Actions) or WSL for better compatibility
+  - Native Windows builds use Node.js to handle path separators correctly
+
+### Performance Trade-offs
+
+The SEA configuration (`sea-config.json`) disables startup snapshots and code cache for cross-platform compatibility:
+
+- **`useSnapshot: false`**: Snapshots are platform-specific (architecture + OS)
+  - Disabled to ensure executables work across different platforms
+  - Trade-off: ~50-100ms slower startup time
+
+- **`useCodeCache: false`**: V8 code cache is platform-specific
+  - Disabled to prevent incompatibility between build and target platforms
+  - Trade-off: Slightly higher initial memory usage and JIT compilation time
+
+**For platform-specific production builds**: If you only target one platform, enable these features for better performance:
+```json
+{
+  "useSnapshot": true,
+  "useCodeCache": true
+}
+```
+
+### Security Note
+This migration from the deprecated `pkg` package addresses **CVE-2024-24828** (Local Privilege Escalation vulnerability). Node.js SEA is the officially recommended replacement.
+
 ## Release Process
+
+### Documentation Update Policy
+
+**CRITICAL**: Always update user-facing documentation BEFORE finalizing any PR or release:
+
+1. **README.md** - Main user documentation, installation instructions, requirements
+2. **docs/USER_GUIDE.md** - Detailed setup and usage guide
+3. **docs/EXAMPLES.md** - Usage examples and workflows
+4. **CLAUDE.md** - Development documentation (this file)
+5. **CHANGELOG.md** - Version history (required for releases)
+
+**Why this matters**: Out-of-date documentation confuses users, wastes support time, and damages project credibility. Documentation is code and must be treated with the same rigor.
 
 ### Before Every Release
 
@@ -160,10 +232,12 @@ git push origin v1.0.0
 ### What Gets Included in Releases
 
 When you run `npm run package`, these files are automatically included in the `build/` directory:
-- Executables for all platforms (Linux, macOS Intel/ARM, Windows)
+- Executable for current platform only (use CI/CD for multi-platform builds)
 - `docs/USER_GUIDE.md` - User installation and usage guide
 - `CHANGELOG.md` - Version history
 - `docs/EXAMPLES.md` - Usage examples
 - `README.md` - Technical documentation
 
-All of these should be uploaded as release assets on GitHub.
+**Note**: Unlike the deprecated `pkg` package, Node.js SEA requires building on each target platform. Use GitHub Actions CI/CD workflows to build for all platforms (Linux, macOS Intel/ARM, Windows).
+
+All built executables and documentation should be uploaded as release assets on GitHub.
