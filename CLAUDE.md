@@ -164,6 +164,18 @@ This migration from the deprecated `pkg` package addresses **CVE-2024-24828** (L
 
 ## Release Process
 
+### Documentation Update Policy
+
+**CRITICAL**: Always update user-facing documentation BEFORE finalizing any PR or release:
+
+1. **README.md** - Main user documentation, installation instructions, requirements
+2. **docs/USER_GUIDE.md** - Detailed setup and usage guide
+3. **docs/EXAMPLES.md** - Usage examples and workflows
+4. **CLAUDE.md** - Development documentation (this file)
+5. **CHANGELOG.md** - Version history (required for releases)
+
+**Why this matters**: Out-of-date documentation confuses users, wastes support time, and damages project credibility. Documentation is code and must be treated with the same rigor.
+
 ### Before Every Release
 
 **IMPORTANT**: When creating a new release, you MUST update these files:
