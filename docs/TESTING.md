@@ -31,7 +31,6 @@ The project includes three types of tests:
   "@jest/globals": "^29.7.0",
   "@types/jest": "^30.0.0",
   "jest": "^29.7.0",
-  "jest-coverage-badges": "^1.1.2",
   "ts-jest": "^29.4.1"
 }
 ```
@@ -109,9 +108,6 @@ npm test -- --testNamePattern="client"
 ```bash
 # Generate coverage report
 npm run test:coverage
-
-# Generate coverage badges
-npm run test:coverage:badges
 ```
 
 ## Test Organization
