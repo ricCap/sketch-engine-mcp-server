@@ -7,8 +7,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2025-11-23
+
 ### Added
-- Initial MCP server implementation with 8 tools for corpus linguistics analysis:
+- `execute_cql_query` tool for executing arbitrary CQL (Corpus Query Language) queries
+- Support for simple CQL queries via `q` parameter with inline examples
+- Support for complex CQL queries via `json` parameter (filters, sorts, parallel concordances)
+- GitHub Actions CI/CD workflows for automated testing
+- E2E testing in CI pipeline
+- Comprehensive CQL examples in EXAMPLES.md
+- Link to Sketch Engine CQL documentation in tool descriptions
+
+### Changed
+- Enhanced EXAMPLES.md with detailed CQL query patterns and use cases
+
+### Fixed
+- execute_cql_query and get_concordance tools parameter handling
+- Integration tests with valid corpus and API response structure
+- TypeScript errors in test suite
+- Failing test for getConcordance action parameter
+
+## [0.1.0] - 2025-11-19
+
+### Added
+- USER_GUIDE.md with comprehensive installation and usage instructions
+- CHANGELOG.md to track version history
+- Support documentation for Google Gemini Desktop configuration
+- Instructions for obtaining Sketch Engine API keys in README
+
+### Changed
+- Improved README.md with detailed API key generation steps
+
+## [1.0.0] - 2025-10-04
+
+### Added
+- Initial release of Sketch Engine MCP Server
+- 8 MCP tools for corpus linguistics analysis:
   - `get_corpus_info` - Get statistics and metadata about a corpus
   - `get_wordlist` - Generate frequency-based word lists
   - `get_concordance` - Search concordance lines with CQL queries
@@ -17,9 +51,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `get_frequency_distribution` - Analyze query frequency distributions
   - `get_keywords` - Extract keywords by comparing corpora
   - `get_collocations` - Get collocation analysis for queries
-  - `execute_cql_query` - Execute arbitrary CQL (Corpus Query Language) queries
-- Support for simple CQL queries via `q` parameter with inline examples
-- Support for complex CQL queries via `json` parameter (filters, sorts, parallel concordances)
 - Automatic response caching system to handle large API responses
 - Response size management with intelligent summaries
 - Comprehensive error handling for API errors and validation
@@ -28,22 +59,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Bearer token authentication with Sketch Engine API
 - Zod schema validation for all tool parameters
 - Support for Claude Desktop and Claude Code CLI
-- Support for Google Gemini Desktop configuration
 - EXAMPLES.md with detailed usage examples and workflows
-- Comprehensive CQL examples in EXAMPLES.md
-- Link to Sketch Engine CQL documentation in tool descriptions
-- USER_GUIDE.md with comprehensive installation and usage instructions
-- CHANGELOG.md to track version history
 - Cache directory for persistent storage of large responses
 - Token limit protection (20,000 token conservative limit)
 - Platform-specific installation scripts
-- Instructions for obtaining Sketch Engine API keys in README
-- GitHub Actions CI/CD workflows for automated testing
 - Comprehensive test suite with unit and integration tests
-
-### Changed
-- Improved README.md with detailed API key generation steps
-- Enhanced EXAMPLES.md with detailed CQL query patterns and use cases
 
 ### Security
 - API key stored as environment variable
@@ -72,4 +92,7 @@ We use [Semantic Versioning](https://semver.org/):
 
 Check this file with each new release to see what's changed, improved, or fixed!
 
-[Unreleased]: https://github.com/ricCap/sketch-engine-mcp-server/compare/main...HEAD
+[Unreleased]: https://github.com/ricCap/sketch-engine-mcp-server/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/ricCap/sketch-engine-mcp-server/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/ricCap/sketch-engine-mcp-server/compare/v1.0.0...v0.1.0
+[1.0.0]: https://github.com/ricCap/sketch-engine-mcp-server/releases/tag/v1.0.0
