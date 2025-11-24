@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-This is a Model Context Protocol (MCP) server that provides access to the Sketch Engine API for corpus linguistics and text analysis. The server exposes 8 tools for linguistic analysis including concordance searches, word sketches, wordlists, and corpus comparisons.
+This is a Model Context Protocol (MCP) server that provides access to the Sketch Engine API for corpus linguistics and text analysis. The server exposes 9 tools for linguistic analysis including concordance searches, word sketches, wordlists, and corpus comparisons.
 
 ## Essential Commands
 
@@ -33,7 +33,7 @@ npm run dev
 ### Key Components
 1. **SketchEngineClient class** (`src/index.ts:65-117`): Handles all API communication
 2. **Zod schemas** (`src/index.ts:14-63`): Define and validate input parameters for each tool
-3. **MCP server setup** (`src/index.ts:119-344`): Registers 8 tools with their schemas
+3. **MCP server setup** (`src/index.ts:119-344`): Registers 9 tools with their schemas
 4. **Request handler** (`src/index.ts:346-471`): Routes tool calls and handles errors
 
 ### Available Tools
@@ -41,6 +41,7 @@ npm run dev
 - `get_wordlist`: Frequency-based word lists
 - `get_concordance`: Search concordance lines with CQL queries
 - `get_word_sketch`: Grammatical relations for lemmas
+- `get_word_sketch_diff`: Compare two words/lemmas via their collocations
 - `get_corpora`: List available corpora
 - `get_frequency_distribution`: Query frequency analysis
 - `get_keywords`: Comparative keyword extraction
@@ -176,6 +177,59 @@ This migration from the deprecated `pkg` package addresses **CVE-2024-24828** (L
 
 **Why this matters**: Out-of-date documentation confuses users, wastes support time, and damages project credibility. Documentation is code and must be treated with the same rigor.
 
+### PR Preparation Checklist
+
+**CRITICAL**: Before requesting PR review or marking a PR as ready, verify ALL items below:
+
+#### Code Quality
+- [ ] **Tests added**:
+  - [ ] Unit tests for new client methods (`src/__tests__/client.test.ts`)
+  - [ ] Validation tests for new/modified schemas (`src/__tests__/validation.test.ts`)
+  - [ ] Integration tests if adding new tools (`src/__tests__/integration.test.ts`)
+  - [ ] All tests passing (`npm test`)
+
+- [ ] **Schema validation**:
+  - [ ] Parameter validation added for all new parameters
+  - [ ] Conditional/dependent parameters validated using `.refine()` when applicable
+  - [ ] Error messages are clear and actionable
+
+- [ ] **TypeScript**:
+  - [ ] No TypeScript errors or warnings
+  - [ ] Types properly imported and used
+  - [ ] No unused imports or variables
+
+#### Documentation
+- [ ] **CHANGELOG.md**:
+  - [ ] New features/fixes added to `[Unreleased]` section
+  - [ ] Proper categorization (Added, Changed, Fixed, etc.)
+  - [ ] Issue number referenced (e.g., `#13`)
+
+- [ ] **docs/EXAMPLES.md**:
+  - [ ] Usage examples added for new tools/features
+  - [ ] Quick start prompts updated if applicable
+  - [ ] Detailed usage section added with explanations
+
+- [ ] **README.md** (if applicable):
+  - [ ] Tool list updated if adding new tools
+  - [ ] Installation/configuration updated if changed
+
+- [ ] **docs/USER_GUIDE.md** (if applicable):
+  - [ ] User-facing changes documented
+  - [ ] Setup instructions updated if needed
+
+#### Code Review Readiness
+- [ ] **Self-review completed**:
+  - [ ] No debug code, console.logs, or temporary comments
+  - [ ] Code follows existing patterns and style
+  - [ ] Commit messages are clear and descriptive
+
+- [ ] **PR description**:
+  - [ ] Clear explanation of changes
+  - [ ] Links to related issues
+  - [ ] Breaking changes highlighted (if any)
+
+**Why this checklist exists**: PR #15 initially missed test coverage, schema validation, and documentation updates. This checklist ensures comprehensive PRs that don't require multiple review rounds.
+
 ### Before Every Release
 
 **IMPORTANT**: When creating a new release, you MUST update these files:
@@ -241,3 +295,4 @@ When you run `npm run package`, these files are automatically included in the `b
 **Note**: Unlike the deprecated `pkg` package, Node.js SEA requires building on each target platform. Use GitHub Actions CI/CD workflows to build for all platforms (Linux, macOS Intel/ARM, Windows).
 
 All built executables and documentation should be uploaded as release assets on GitHub.
+- Make sure to check that CLAUDE.md is up to date before finalising every PR

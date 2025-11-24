@@ -1,5 +1,4 @@
 import { jest } from '@jest/globals';
-import type { paths } from '../types/sketch-engine-api.js';
 
 export const mockApiKey = 'test-api-key-123';
 
@@ -106,6 +105,25 @@ export const mockResponses = {
       { word: 'weak', score: 7.2, frq: 150 },
       { word: 'powerful', score: 6.8, frq: 120 }
     ]
+  },
+
+  wordSketchDiff: {
+    Gramrels: [
+      {
+        name: 'modifiers',
+        Words1: [
+          { word: 'very', score: 7.5, frq: 150 },
+          { word: 'extremely', score: 6.2, frq: 80 }
+        ],
+        Words2: [
+          { word: 'deeply', score: 5.8, frq: 70 },
+          { word: 'terribly', score: 5.1, frq: 60 }
+        ],
+        Common: [
+          { word: 'really', score: 4.5, frq: 100 }
+        ]
+      }
+    ]
   }
 };
 
@@ -176,6 +194,13 @@ export const testParams = {
     corpname: 'test-corpus',
     q: 'test',
     cattr: 'word',
+    format: 'json' as const
+  },
+
+  wordSketchDiff: {
+    corpname: 'test-corpus',
+    lemma: 'happy',
+    lemma2: 'sad',
     format: 'json' as const
   }
 };

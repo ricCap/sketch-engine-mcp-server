@@ -11,8 +11,7 @@ import { SketchEngineClient } from "./client.js";
 import type { paths } from "./types/sketch-engine-api.js";
 import { createHash } from "crypto";
 import { writeFileSync, existsSync, mkdirSync } from "fs";
-import { join, dirname } from "path";
-import { fileURLToPath } from "url";
+import { join } from "path";
 import { cwd } from "process";
 
 const MAX_RESPONSE_TOKENS = 20000; // Conservative limit below 25k
@@ -88,6 +87,36 @@ const CQLQuerySchema = z.object({
 }).refine(data => (data.q && !data.json) || (!data.q && data.json), {
   message: "Exactly one of 'q' or 'json' must be provided (not both, not neither)",
 });
+
+const WordSketchDiffSchema = z.object({
+  corpname: z.string().describe("Name of the corpus"),
+  lemma: z.string().describe("First lemma to compare"),
+  lemma2: z.string().describe("Second lemma to compare"),
+  lpos: z.string().optional().describe("Part of speech filter (e.g., 'n' for noun, 'v' for verb)"),
+  diff_by: z.enum(["lemma", "word form", "subcorpus"]).optional().describe("Comparison mode: 'lemma' compares two lemmas, 'word form' compares word forms of same lemma, 'subcorpus' compares same lemma in different subcorpora"),
+  wordform1: z.string().optional().describe("First word form to compare (requires diff_by='word form')"),
+  wordform2: z.string().optional().describe("Second word form to compare (requires diff_by='word form')"),
+  subcorp1: z.string().optional().describe("First subcorpus name (requires diff_by='subcorpus')"),
+  subcorp2: z.string().optional().describe("Second subcorpus name (requires diff_by='subcorpus')"),
+  minfreq: z.number().optional().describe("Minimum frequency threshold for collocations"),
+  maxcommon: z.number().optional().describe("Maximum number of common collocations to show"),
+  maxexclusive: z.number().optional().describe("Maximum number of exclusive collocations per word"),
+  separate_blocks: z.boolean().optional().describe("Separate collocations into blocks by grammatical relation"),
+  format: z.enum(["json", "txt"]).default("json").describe("Response format"),
+}).refine(
+  data => {
+    if (data.diff_by === 'word form') {
+      return data.wordform1 && data.wordform2;
+    }
+    if (data.diff_by === 'subcorpus') {
+      return data.subcorp1 && data.subcorp2;
+    }
+    return true;
+  },
+  {
+    message: "When diff_by='word form', both wordform1 and wordform2 are required. When diff_by='subcorpus', both subcorp1 and subcorp2 are required.",
+  }
+);
 
 // Helper functions for response management
 function generateCacheKey(toolName: string, params: any): string {
@@ -177,6 +206,8 @@ function createResponseSummary(toolName: string, data: any): string {
         return `Summary: Found ${totalLines} concordance lines from CQL query.\n\nHint: Use the 'pagesize' parameter to limit results (default: 40, try values like 10-20 for manageable responses).`;
       }
       return `Summary: Large CQL query results available in cache file.\n\nHint: Use more specific CQL patterns or reduce pagesize parameter.`;
+    case 'get_word_sketch_diff':
+      return `Summary: Large word sketch difference data available in cache file.\n\nHint: Use 'minfreq', 'maxcommon', or 'maxexclusive' parameters to limit the number of collocations shown.`;
     default:
       return `Summary: Large response data available in cache file.`;
   }
@@ -214,6 +245,10 @@ function mapCollocationsParams(params: z.infer<typeof CollocationsSchema>): path
 }
 
 function mapCQLQueryParams(params: z.infer<typeof CQLQuerySchema>): paths["/search/concordance"]["get"]["parameters"]["query"] {
+  return params as any;
+}
+
+function mapWordSketchDiffParams(params: z.infer<typeof WordSketchDiffSchema>): paths["/search/wsdiff"]["get"]["parameters"]["query"] {
   return params as any;
 }
 
@@ -483,6 +518,75 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
           required: ["corpname"],
         },
       },
+      {
+        name: "get_word_sketch_diff",
+        description: "Compare the behavior of two words/lemmas via their collocations. Returns scores indicating which collocation is more typical of which word, useful for observing differences between similar words.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            corpname: {
+              type: "string",
+              description: "Name of the corpus",
+            },
+            lemma: {
+              type: "string",
+              description: "First lemma to compare",
+            },
+            lemma2: {
+              type: "string",
+              description: "Second lemma to compare",
+            },
+            lpos: {
+              type: "string",
+              description: "Part of speech filter (e.g., 'n' for noun, 'v' for verb) (optional)",
+            },
+            diff_by: {
+              type: "string",
+              enum: ["lemma", "word form", "subcorpus"],
+              description: "Comparison mode: 'lemma' compares two lemmas (default), 'word form' compares word forms of same lemma, 'subcorpus' compares same lemma in different subcorpora (optional)",
+            },
+            wordform1: {
+              type: "string",
+              description: "First word form to compare (requires diff_by='word form') (optional)",
+            },
+            wordform2: {
+              type: "string",
+              description: "Second word form to compare (requires diff_by='word form') (optional)",
+            },
+            subcorp1: {
+              type: "string",
+              description: "First subcorpus name (requires diff_by='subcorpus') (optional)",
+            },
+            subcorp2: {
+              type: "string",
+              description: "Second subcorpus name (requires diff_by='subcorpus') (optional)",
+            },
+            minfreq: {
+              type: "number",
+              description: "Minimum frequency threshold for collocations (optional)",
+            },
+            maxcommon: {
+              type: "number",
+              description: "Maximum number of common collocations to show (optional)",
+            },
+            maxexclusive: {
+              type: "number",
+              description: "Maximum number of exclusive collocations per word (optional)",
+            },
+            separate_blocks: {
+              type: "boolean",
+              description: "Separate collocations into blocks by grammatical relation (optional)",
+            },
+            format: {
+              type: "string",
+              enum: ["json", "txt"],
+              default: "json",
+              description: "Response format",
+            },
+          },
+          required: ["corpname", "lemma", "lemma2"],
+        },
+      },
     ],
   };
 });
@@ -559,6 +663,13 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         const apiParams = mapCQLQueryParams(params);
         const result = await client.getConcordance(apiParams);
         return formatResponseWithCaching("execute_cql_query", params, result);
+      }
+
+      case "get_word_sketch_diff": {
+        const params = WordSketchDiffSchema.parse(args);
+        const apiParams = mapWordSketchDiffParams(params);
+        const result = await client.getWordSketchDiff(apiParams);
+        return formatResponseWithCaching("get_word_sketch_diff", params, result);
       }
 
       default:

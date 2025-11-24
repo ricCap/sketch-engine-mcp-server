@@ -176,6 +176,7 @@ npm start
 - **get_wordlist**: Generate frequency wordlists from a corpus
 - **get_concordance**: Search for concordance lines using CQL queries
 - **get_word_sketch**: Get grammatical relations and collocations for a lemma
+- **get_word_sketch_diff**: Compare two words/lemmas via their collocations to observe behavioral differences
 - **execute_cql_query**: Execute arbitrary CQL (Corpus Query Language) queries with full control over query parameters
 
 ### Advanced Analysis

@@ -22,6 +22,8 @@ This document provides practical examples and suggested prompts for using the Sk
 ### Comparative Analysis
 ```
 "Compare the word sketches of 'happy' vs 'joyful' to see their different usage patterns"
+"Use word sketch diff to compare the collocations of 'happy' and 'sad' in English"
+"Compare word forms 'run' vs 'running' to see how their collocations differ"
 "Extract keywords that distinguish academic writing from news articles"
 "Show differences between British and American English usage of 'colour' vs 'color'"
 ```
@@ -80,6 +82,36 @@ This document provides practical examples and suggested prompts for using the Sk
 - Reveals "big data", "big picture" vs "large scale", "large amount"
 - Shows stylistic and register differences
 - Helps with precise word choice
+
+### 4a. Word Sketch Diff - Advanced Comparison
+**Prompt**: "Use word sketch diff to compare 'happy' and 'sad' as adjectives - show me their unique and common collocations"
+
+**What this does**:
+- Compares two words/lemmas side-by-side
+- Shows collocations unique to each word (e.g., "happy" with "ending", "sad" with "story")
+- Displays common collocations shared by both words
+- Organized by grammatical relations (modifiers, subjects, objects)
+
+**Advanced modes**:
+- **Word form comparison**: Compare different forms of the same lemma (e.g., "run" vs "running")
+  - Useful for understanding how inflections affect usage
+- **Subcorpus comparison**: Compare the same word across different subcorpora (e.g., news vs academic)
+  - Reveals domain-specific usage patterns
+
+**Optional parameters for fine-tuning**:
+- `lpos`: Filter by part of speech (e.g., 'adj', 'n', 'v')
+- `minfreq`: Set minimum frequency threshold for collocations
+- `maxcommon`: Limit number of common collocations shown
+- `maxexclusive`: Limit number of exclusive collocations per word
+- `separate_blocks`: Organize results by grammatical relation
+
+**Example prompts**:
+```
+"Compare the adjectives 'fast' and 'quick' using word sketch diff"
+"Use word sketch diff to compare word forms 'data' vs 'datum'"
+"Compare 'research' in academic vs news subcorpora using word sketch diff"
+"Show me word sketch diff for 'good' vs 'bad' with only the top 10 common collocations"
+```
 
 ### 5. Keyword Extraction
 **Prompt**: "Extract keywords that are characteristic of scientific papers compared to general web text"
