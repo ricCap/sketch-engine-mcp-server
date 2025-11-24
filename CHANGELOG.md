@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2025-01-24
+
+### Changed
+- Enhanced USER_GUIDE.md with comprehensive macOS Gatekeeper troubleshooting section
+  - Added detailed explanation of the "Apple could not verify" security warning
+  - Provided two methods to bypass Gatekeeper: xattr command and right-click workaround
+  - Explained why executables trigger Gatekeeper (lack of Apple notarization)
+  - Added reassurance about executable safety with references to source code and GitHub Actions builds
+
 ## [0.3.0] - 2025-01-24
 
 ### Added
@@ -148,7 +157,8 @@ We use [Semantic Versioning](https://semver.org/):
 
 Check this file with each new release to see what's changed, improved, or fixed!
 
-[Unreleased]: https://github.com/ricCap/sketch-engine-mcp-server/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/ricCap/sketch-engine-mcp-server/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/ricCap/sketch-engine-mcp-server/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/ricCap/sketch-engine-mcp-server/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ricCap/sketch-engine-mcp-server/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/ricCap/sketch-engine-mcp-server/compare/v0.1.0...v0.1.1

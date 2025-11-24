@@ -382,11 +382,37 @@ For more examples, see the included [EXAMPLES.md](EXAMPLES.md) file.
 chmod +x sketch-engine-mcp-linux-x64
 ```
 
-**macOS**: "App is from an unidentified developer"
+**macOS**: "Apple could not verify" or "cannot be opened because it is from an unidentified developer"
+
+This is a security feature called **Gatekeeper** that protects your Mac from malware. The executables in this project are not notarized by Apple (which requires a paid Apple Developer account), but they are safe to use.
+
+**Quick Fix - Option 1: Remove quarantine attribute (Recommended)**
 ```bash
-# Remove quarantine attribute
-xattr -d com.apple.quarantine sketch-engine-mcp-macos-arm64
+# For Apple Silicon (M1/M2/M3)
+xattr -d com.apple.quarantine ~/Downloads/sketch-engine-mcp-macos-arm64
+
+# For Intel Macs
+xattr -d com.apple.quarantine ~/Downloads/sketch-engine-mcp-macos-x64
 ```
+
+Replace `~/Downloads/` with the actual path to where you downloaded the file.
+
+**Quick Fix - Option 2: Right-click to open**
+1. Right-click (or Control+click) on the file in Finder
+2. Select "Open" from the context menu
+3. Click "Open" in the security dialog that appears
+4. macOS will remember this choice
+
+**Why does this happen?**
+- macOS blocks executables downloaded from the internet unless they're signed with an Apple Developer certificate AND notarized by Apple
+- Notarization requires a $99/year Apple Developer account
+- This project uses ad-hoc signing (free) which is sufficient for security but triggers Gatekeeper warnings
+
+**Is it safe?**
+- Yes! The source code is fully open and auditable on GitHub
+- The executables are built directly from the source using GitHub Actions
+- You can verify the build process in `.github/workflows/build-executables.yml`
+- If you're concerned, you can build from source yourself (see DEVELOPMENT.md)
 
 **Windows**: "Windows protected your PC"
 - Click "More info" → "Run anyway"
