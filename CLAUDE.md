@@ -296,3 +296,4 @@ When you run `npm run package`, these files are automatically included in the `b
 
 All built executables and documentation should be uploaded as release assets on GitHub.
 - Make sure to check that CLAUDE.md is up to date before finalising every PR
+- memorize use preloaded/ententen21_tt31 as a default corpora for english if the user does not specify one

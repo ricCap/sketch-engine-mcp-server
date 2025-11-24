@@ -1,83 +1,81 @@
 # Sketch Engine MCP Server
 
-This MCP (Model Context Protocol) server provides access to the Sketch Engine API for corpus linguistics and text analysis.
+A tool that connects Claude (AI assistant) to Sketch Engine, enabling powerful corpus linguistics and text analysis directly in your conversations with Claude.
 
-Built with **Node.js 21+ Single Executable Applications (SEA)** for secure, standalone deployment.
+![alt text](docs/claude.gif)
+
+![alt text](docs/claude-output.png)
+
+## What is This?
+
+This server lets Claude access Sketch Engine's massive text databases (corpora) to help you with linguistic research, language learning, writing, and text analysis. You can ask Claude questions like:
+
+- "What are the most common collocations with 'artificial intelligence'?"
+- "Show me how the word 'literally' is used in modern English"
+- "Compare how 'affect' and 'effect' are used in academic writing"
+
+Claude will use Sketch Engine's tools to give you detailed, corpus-based answers.
 
 ## Quick Start
 
-**No Node.js required for running!** Download the pre-built executable for your platform from the [releases page](https://github.com/ricCap/sketch-engine-mcp-server/releases).
+**No technical knowledge required!** Just download, configure, and go.
 
-### For Developers
+### Step 1: Download
 
-Building from source requires **Node.js 21+**:
+Download the standalone executable for your system from the [releases page](https://github.com/ricCap/sketch-engine-mcp-server/releases):
 
-1. Install dependencies:
-```bash
-npm install
-```
-
-2. Build the server:
-```bash
-npm run build
-```
-
-3. Get your Sketch Engine API key:
-   - Go to [https://www.sketchengine.eu](https://www.sketchengine.eu) and log in (or create a free account)
-   - Click on your username in the top-right corner
-   - Select **"My Account"** from the dropdown menu
-   - In the Account page, find the **"API Key"** section
-   - Click **"Generate API Key"** if you don't have one, or copy your existing key
-   - Save this key securely - you'll need it for the configuration below
-
-## Installation Options
-
-### Option 1: Download Pre-built Executable (Recommended)
-
-Download the standalone executable for your platform from the [releases page](https://github.com/ricCap/sketch-engine-mcp-server/releases):
-- **Linux (x64)**: `sketch-engine-mcp-linux-x64`
+- **Linux**: `sketch-engine-mcp-linux-x64`
 - **macOS (Intel)**: `sketch-engine-mcp-macos-x64`
-- **macOS (Apple Silicon)**: `sketch-engine-mcp-macos-arm64`
-- **Windows (x64)**: `sketch-engine-mcp-win-x64.exe`
+- **macOS (Apple Silicon/M1/M2/M3)**: `sketch-engine-mcp-macos-arm64`
+- **Windows**: `sketch-engine-mcp-win-x64.exe`
 
-**Standalone executables with Node.js runtime included - no Node.js installation required!**
+**No installation needed!** These are standalone executables that work out of the box.
 
-Built with Node.js 21+ Single Executable Applications (SEA) for:
-- ✅ Enhanced security (addresses CVE-2024-24828)
-- ✅ No external dependencies
-- ✅ Smaller attack surface
-- ✅ Official Node.js feature (no deprecated packages)
+#### For Linux/macOS: Make it executable
 
-Make it executable (Linux/macOS only):
+After downloading, open Terminal and run:
+
 ```bash
 chmod +x sketch-engine-mcp-linux-x64
 ```
 
-### Option 2: Build from Source
+(Replace with your actual filename)
 
-**Requirements**: Node.js 21+ (tested with Node.js 25)
+### Step 2: Get Your Sketch Engine API Key
 
-```bash
-git clone https://github.com/ricCap/sketch-engine-mcp-server.git
-cd sketch-engine-mcp-server
-npm install
-npm run package
-```
+You need a free Sketch Engine account:
 
-The standalone executable for your current platform will be in the `build/` directory.
+1. Go to [https://www.sketchengine.eu](https://www.sketchengine.eu)
+2. Click **"Register"** to create a free account (or log in if you have one)
+3. After logging in, click your **username** in the top-right corner
+4. Select **"My Account"**
+5. Find the **"API Key"** section
+6. Click **"Generate API Key"** if you don't have one
+7. **Copy your API key** - you'll need it in the next step
 
-**Note**: Node.js SEA requires building on each target platform. For cross-platform builds, use the GitHub Actions workflow or build on each platform individually.
+**Keep this key private!** It's like a password for your Sketch Engine account.
 
-## Configure with Claude Desktop
+### Step 3: Configure Claude
 
-To use this MCP server with Claude Desktop, add the following configuration to your Claude Desktop config file:
+You need to tell Claude about this server. Don't worry - it's just editing one configuration file.
 
-**Location of config file:**
+#### Find Your Config File
+
 - **macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
 - **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
 - **Linux**: `~/.config/Claude/claude_desktop_config.json`
 
-### Using Pre-built Executable (No Node.js Required):
+**Tip for macOS/Linux**: Open Terminal and run:
+
+```bash
+mkdir -p ~/.config/Claude  # Create directory if needed
+nano ~/.config/Claude/claude_desktop_config.json  # Edit file
+```
+
+#### Add This Configuration
+
+Copy and paste this into the config file:
+
 ```json
 {
   "mcpServers": {
@@ -91,231 +89,120 @@ To use this MCP server with Claude Desktop, add the following configuration to y
 }
 ```
 
-### Using Source Build (Development - Requires Node.js 21+):
+**Replace two things:**
+
+1. `/path/to/sketch-engine-mcp-linux-x64` - The full path to where you downloaded the executable
+2. `your_api_key_here` - Your actual API key from Step 2
+
+**Example (macOS):**
+
 ```json
 {
   "mcpServers": {
     "sketch-engine": {
-      "command": "node",
-      "args": ["/path/to/sketch-engine-mcp-server/dist/index.js"],
+      "command": "/Users/yourname/Downloads/sketch-engine-mcp-macos-arm64",
       "env": {
-        "SKETCH_ENGINE_API_KEY": "your_api_key_here"
+        "SKETCH_ENGINE_API_KEY": "abc123xyz789"
       }
     }
   }
 }
 ```
 
-Replace the path with the actual location of your executable/source and `your_api_key_here` with your actual Sketch Engine API key.
+Save the file and restart Claude Desktop (or Claude Code CLI).
 
-After adding this configuration, restart Claude Desktop to load the MCP server.
+### Step 4: Try It Out!
 
-## Configure with Claude Code CLI (No Desktop Required)
+Open Claude and try these example questions:
 
-**Good news!** You don't need Claude Desktop installed. Claude Code CLI uses the same configuration file.
-
-### Setup for CLI-only usage:
-
-1. **Create the config directory** (if it doesn't exist):
-```bash
-mkdir -p ~/.config/Claude
+```
+"Use Sketch Engine to list available corpora"
 ```
 
-2. **Create or edit the config file**:
-```bash
-nano ~/.config/Claude/claude_desktop_config.json
+```
+"Find collocations for 'climate change' in the EnTenTen21 corpus"
 ```
 
-3. **Add the MCP server configuration** (using pre-built executable - no Node.js needed):
-```json
-{
-  "mcpServers": {
-    "sketch-engine": {
-      "command": "/path/to/sketch-engine-mcp-linux-x64",
-      "env": {
-        "SKETCH_ENGINE_API_KEY": "your_api_key_here"
-      }
-    }
-  }
-}
+```
+"Show me concordances for the word 'serendipity'"
 ```
 
-Or using source build (development only - requires Node.js 21+):
-```json
-{
-  "mcpServers": {
-    "sketch-engine": {
-      "command": "node",
-      "args": ["/path/to/sketch-engine-mcp-server/dist/index.js"],
-      "env": {
-        "SKETCH_ENGINE_API_KEY": "your_api_key_here"
-      }
-    }
-  }
-}
+If it works, you'll see Claude using the Sketch Engine tools to answer your questions!
+
+## What Can You Do?
+
+This server gives Claude access to these Sketch Engine tools:
+
+### Core Analysis Tools
+
+- **Word Sketches**: See how words are typically used (grammatical patterns, collocations)
+- **Concordances**: Find real examples of words or phrases in context
+- **Word Lists**: Generate frequency lists of words in any corpus
+- **Word Comparison**: Compare how two similar words are used differently
+- **Collocations**: Find words that commonly appear together
+
+### Advanced Tools
+
+- **Frequency Analysis**: Analyze how often words/phrases appear
+- **Keyword Extraction**: Find characteristic words by comparing two corpora
+- **Custom Queries**: Run advanced searches using CQL (Corpus Query Language)
+
+### Examples of What You Can Ask Claude
+
+```
+"Compare the usage of 'effect' and 'affect' in academic English"
 ```
 
-4. **Start or restart Claude Code CLI** to load the new MCP server
-
-### Verify the server is working:
-- List available corpora: "use sketch-engine to list available corpora"
-- Search concordances: "Find concordances for 'the' in the susanne corpus using sketch-engine"
-- Get corpus info: "Get information about the preloaded/susanne2_2 corpus using sketch-engine"
-
-## Manual Server Usage
-
-To run the server manually for testing:
-```bash
-npm start
+```
+"What are the most common adjectives used with 'solution'?"
 ```
 
-## Available Tools
-
-### Core Corpus Analysis
-- **get_corpus_info**: Get statistics and information about a corpus
-- **get_wordlist**: Generate frequency wordlists from a corpus
-- **get_concordance**: Search for concordance lines using CQL queries
-- **get_word_sketch**: Get grammatical relations and collocations for a lemma
-- **get_word_sketch_diff**: Compare two words/lemmas via their collocations to observe behavioral differences
-- **execute_cql_query**: Execute arbitrary CQL (Corpus Query Language) queries with full control over query parameters
-
-### Advanced Analysis
-- **get_frequency_distribution**: Get frequency distribution for queries
-- **get_keywords**: Extract keywords by comparing two corpora
-- **get_collocations**: Get collocations for a specific query
-
-### Corpus Management
-- **get_corpora**: List available corpora
-
-## Usage Examples
-
-### Quick Start with Claude
 ```
-"Get the word sketch for 'happiness' using the EnTenTen21 corpus"
-"Find collocations for 'artificial intelligence'"
-"Show me a concordance search for 'climate change'"
+"Find examples of 'literally' being used in the EnTenTen corpus"
 ```
 
-📖 **For comprehensive examples, suggested prompts, and detailed workflows, see [EXAMPLES.md](docs/EXAMPLES.md)**
-
-### API Parameter Examples
-
-### Get corpus information
-```json
-{
-  "corpname": "preloaded/susanne2_2",
-  "format": "json"
-}
+```
+"Generate a word frequency list for the Susanne corpus"
 ```
 
-### Search concordances
-```json
-{
-  "corpname": "preloaded/susanne2_2",
-  "q": "[word=\"the\"]",
-  "pagesize": 20
-}
+```
+"Show me concordances for 'break * ice' (phrasal pattern)"
 ```
 
-### Generate wordlist
-```json
-{
-  "corpname": "preloaded/susanne2_2",
-  "wlattr": "lemma",
-  "wlmaxitems": 50
-}
-```
+For more detailed examples and workflows, see **[docs/EXAMPLES.md](docs/EXAMPLES.md)**.
 
-### Get word sketch
-```json
-{
-  "corpname": "preloaded/susanne2_2",
-  "lemma": "run"
-}
-```
+## Troubleshooting
 
-## Authentication
+### "Command not found" or "No such file"
 
-The server uses Bearer token authentication. You need a valid Sketch Engine API key.
+- Check that the path in your config file is correct (use full absolute path)
+- On Linux/macOS, make sure you ran `chmod +x` on the executable
 
-### How to Generate Your API Key
+### "Invalid API key" or "Authentication failed"
 
-1. **Visit Sketch Engine**: Go to [https://www.sketchengine.eu](https://www.sketchengine.eu)
-2. **Create an account** (if you don't have one):
-   - Click "Register" or "Sign up"
-   - Sketch Engine offers free trial accounts with access to many corpora
-3. **Log in** to your account
-4. **Access your account settings**:
-   - Click on your **username** in the top-right corner
-   - Select **"My Account"** from the dropdown menu
-5. **Generate your API key**:
-   - Scroll to the **"API Key"** section
-   - If you don't have a key, click **"Generate API Key"**
-   - If you already have a key, it will be displayed here
-   - **Copy the key** - you'll need it for the MCP server configuration
-6. **Keep your key secure**: Treat it like a password and don't share it publicly
+- Double-check that you copied your API key correctly from Sketch Engine
+- Make sure there are no extra spaces in the config file
 
-### Using Your API Key
+### Claude doesn't show Sketch Engine tools
 
-Add the key to your Claude Desktop configuration file (see configuration sections above) in the `SKETCH_ENGINE_API_KEY` environment variable.
+- Restart Claude Desktop (or Claude Code CLI)
+- Check that your config file JSON is valid (use a JSON validator online if needed)
 
-## Error Handling
+### Still having issues?
 
-The server includes comprehensive error handling for:
-- Missing API keys
-- Invalid parameters
-- API rate limits
-- Network errors
-- Authentication failures
+- See the detailed **[User Guide](docs/USER_GUIDE.md)** for step-by-step instructions with screenshots
+- Report issues on [GitHub](https://github.com/ricCap/sketch-engine-mcp-server/issues)
 
-All errors are returned with descriptive messages to help diagnose issues.
+## For Developers
 
-## Technology & Security
+If you want to build from source, contribute, or understand how this works:
 
-### Single Executable Applications (SEA)
+- **[DEVELOPMENT.md](DEVELOPMENT.md)** - Complete development guide
+- **[CLAUDE.md](CLAUDE.md)** - AI assistant development instructions
 
-This server uses **Node.js 21+ Single Executable Applications** to create standalone executables:
+## About Sketch Engine
 
-- **Official Node.js Feature**: Native support since Node.js 21
-- **Security**: Addresses CVE-2024-24828 (Local Privilege Escalation in deprecated `pkg` package)
-- **No Dependencies**: Full Node.js runtime embedded in executable
-- **Cross-Platform**: Build on each target platform for optimal compatibility
-
-### Build Process
-
-Executables are built using:
-1. **TypeScript compilation** → JavaScript
-2. **esbuild bundling** → Single bundle file
-3. **SEA blob generation** → Platform-specific blob
-4. **Binary injection** → Inject blob into Node.js binary
-5. **Code signing** → Sign executable (macOS automatic)
-
-### Performance Considerations
-
-The SEA configuration prioritizes **cross-platform compatibility** over maximum performance:
-- `useSnapshot: false` - Snapshots are platform-specific
-- `useCodeCache: false` - Code cache is platform-specific
-
-**Trade-off**: ~50-100ms slower startup time, but executables work across all platforms built by CI/CD.
-
-For platform-specific optimized builds, enable these features in `sea-config.json`.
-
-## Development
-
-See [CLAUDE.md](CLAUDE.md) for comprehensive development documentation including:
-- Building executables with Node.js SEA
-- Platform-specific notes
-- Performance optimization options
-- CI/CD workflows
-- Release process
-
-## Contributing
-
-Contributions are welcome! Please ensure:
-- Node.js 21+ for development
-- All tests pass: `npm test`
-- Documentation is updated
-- Code follows existing style
+[Sketch Engine](https://www.sketchengine.eu) is a leading corpus management and text analysis tool used by linguists, lexicographers, translators, and language learners worldwide. It provides access to massive text databases (corpora) in 90+ languages.
 
 ## License
 
