@@ -184,7 +184,7 @@ describe('CQL Query Schema Validation', () => {
 const WordSketchDiffSchema = z.object({
   corpname: z.string().describe("Name of the corpus"),
   lemma: z.string().describe("First lemma to compare"),
-  lemma_2: z.string().describe("Second lemma to compare"),
+  lemma2: z.string().describe("Second lemma to compare"),
   lpos: z.string().optional().describe("Part of speech filter (e.g., 'n' for noun, 'v' for verb)"),
   diff_by: z.enum(["lemma", "word form", "subcorpus"]).optional().describe("Comparison mode: 'lemma' compares two lemmas, 'word form' compares word forms of same lemma, 'subcorpus' compares same lemma in different subcorpora"),
   wordform1: z.string().optional().describe("First word form to compare (requires diff_by='word form')"),
@@ -217,14 +217,14 @@ describe('Word Sketch Diff Schema Validation', () => {
       const validParams = {
         corpname: 'test-corpus',
         lemma: 'happy',
-        lemma_2: 'sad'
+        lemma2: 'sad'
       };
 
       const result = WordSketchDiffSchema.safeParse(validParams);
       expect(result.success).toBe(true);
       if (result.success) {
         expect(result.data.lemma).toBe('happy');
-        expect(result.data.lemma_2).toBe('sad');
+        expect(result.data.lemma2).toBe('sad');
         expect(result.data.diff_by).toBeUndefined();
       }
     });
@@ -233,7 +233,7 @@ describe('Word Sketch Diff Schema Validation', () => {
       const validParams = {
         corpname: 'test-corpus',
         lemma: 'happy',
-        lemma_2: 'sad',
+        lemma2: 'sad',
         diff_by: 'lemma' as const
       };
 
@@ -248,7 +248,7 @@ describe('Word Sketch Diff Schema Validation', () => {
       const validParams = {
         corpname: 'test-corpus',
         lemma: 'run',
-        lemma_2: 'run',
+        lemma2: 'run',
         diff_by: 'word form' as const,
         wordform1: 'run',
         wordform2: 'running'
@@ -267,7 +267,7 @@ describe('Word Sketch Diff Schema Validation', () => {
       const validParams = {
         corpname: 'test-corpus',
         lemma: 'data',
-        lemma_2: 'data',
+        lemma2: 'data',
         diff_by: 'subcorpus' as const,
         subcorp1: 'news',
         subcorp2: 'academic'
@@ -288,7 +288,7 @@ describe('Word Sketch Diff Schema Validation', () => {
       const invalidParams = {
         corpname: 'test-corpus',
         lemma: 'run',
-        lemma_2: 'run',
+        lemma2: 'run',
         diff_by: 'word form' as const,
         wordform2: 'running'
       };
@@ -305,7 +305,7 @@ describe('Word Sketch Diff Schema Validation', () => {
       const invalidParams = {
         corpname: 'test-corpus',
         lemma: 'run',
-        lemma_2: 'run',
+        lemma2: 'run',
         diff_by: 'word form' as const,
         wordform1: 'run'
       };
@@ -322,7 +322,7 @@ describe('Word Sketch Diff Schema Validation', () => {
       const invalidParams = {
         corpname: 'test-corpus',
         lemma: 'run',
-        lemma_2: 'run',
+        lemma2: 'run',
         diff_by: 'word form' as const
       };
 
@@ -337,7 +337,7 @@ describe('Word Sketch Diff Schema Validation', () => {
       const invalidParams = {
         corpname: 'test-corpus',
         lemma: 'data',
-        lemma_2: 'data',
+        lemma2: 'data',
         diff_by: 'subcorpus' as const,
         subcorp2: 'academic'
       };
@@ -354,7 +354,7 @@ describe('Word Sketch Diff Schema Validation', () => {
       const invalidParams = {
         corpname: 'test-corpus',
         lemma: 'data',
-        lemma_2: 'data',
+        lemma2: 'data',
         diff_by: 'subcorpus' as const,
         subcorp1: 'news'
       };
@@ -371,7 +371,7 @@ describe('Word Sketch Diff Schema Validation', () => {
       const invalidParams = {
         corpname: 'test-corpus',
         lemma: 'data',
-        lemma_2: 'data',
+        lemma2: 'data',
         diff_by: 'subcorpus' as const
       };
 
@@ -388,7 +388,7 @@ describe('Word Sketch Diff Schema Validation', () => {
       const validParams = {
         corpname: 'test-corpus',
         lemma: 'happy',
-        lemma_2: 'sad',
+        lemma2: 'sad',
         lpos: 'adj',
         minfreq: 5,
         maxcommon: 10,
@@ -412,7 +412,7 @@ describe('Word Sketch Diff Schema Validation', () => {
       const validParams = {
         corpname: 'test-corpus',
         lemma: 'happy',
-        lemma_2: 'sad'
+        lemma2: 'sad'
       };
 
       const result = WordSketchDiffSchema.safeParse(validParams);
@@ -426,7 +426,7 @@ describe('Word Sketch Diff Schema Validation', () => {
       const invalidParams = {
         corpname: 'test-corpus',
         lemma: 'happy',
-        lemma_2: 'sad',
+        lemma2: 'sad',
         format: 'invalid'
       };
 
@@ -439,7 +439,7 @@ describe('Word Sketch Diff Schema Validation', () => {
     it('should require corpname parameter', () => {
       const invalidParams = {
         lemma: 'happy',
-        lemma_2: 'sad'
+        lemma2: 'sad'
       };
 
       const result = WordSketchDiffSchema.safeParse(invalidParams);
@@ -455,7 +455,7 @@ describe('Word Sketch Diff Schema Validation', () => {
     it('should require lemma parameter', () => {
       const invalidParams = {
         corpname: 'test-corpus',
-        lemma_2: 'sad'
+        lemma2: 'sad'
       };
 
       const result = WordSketchDiffSchema.safeParse(invalidParams);
@@ -468,7 +468,7 @@ describe('Word Sketch Diff Schema Validation', () => {
       }
     });
 
-    it('should require lemma_2 parameter', () => {
+    it('should require lemma2 parameter', () => {
       const invalidParams = {
         corpname: 'test-corpus',
         lemma: 'happy'
@@ -478,7 +478,7 @@ describe('Word Sketch Diff Schema Validation', () => {
       expect(result.success).toBe(false);
       if (!result.success) {
         const lemma2Issue = result.error.issues.find(issue =>
-          issue.path.includes('lemma_2')
+          issue.path.includes('lemma2')
         );
         expect(lemma2Issue).toBeDefined();
       }
@@ -493,7 +493,7 @@ describe('Word Sketch Diff Schema Validation', () => {
         const params = {
           corpname: 'test-corpus',
           lemma: 'test',
-          lemma_2: 'example',
+          lemma2: 'example',
           lpos: pos
         };
 

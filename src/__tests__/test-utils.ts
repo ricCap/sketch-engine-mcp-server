@@ -200,7 +200,7 @@ export const testParams = {
   wordSketchDiff: {
     corpname: 'test-corpus',
     lemma: 'happy',
-    lemma_2: 'sad',
+    lemma2: 'sad',
     format: 'json' as const
   }
 };

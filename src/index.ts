@@ -91,7 +91,7 @@ const CQLQuerySchema = z.object({
 const WordSketchDiffSchema = z.object({
   corpname: z.string().describe("Name of the corpus"),
   lemma: z.string().describe("First lemma to compare"),
-  lemma_2: z.string().describe("Second lemma to compare"),
+  lemma2: z.string().describe("Second lemma to compare"),
   lpos: z.string().optional().describe("Part of speech filter (e.g., 'n' for noun, 'v' for verb)"),
   diff_by: z.enum(["lemma", "word form", "subcorpus"]).optional().describe("Comparison mode: 'lemma' compares two lemmas, 'word form' compares word forms of same lemma, 'subcorpus' compares same lemma in different subcorpora"),
   wordform1: z.string().optional().describe("First word form to compare (requires diff_by='word form')"),
@@ -532,7 +532,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
               type: "string",
               description: "First lemma to compare",
             },
-            lemma_2: {
+            lemma2: {
               type: "string",
               description: "Second lemma to compare",
             },
@@ -584,7 +584,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
               description: "Response format",
             },
           },
-          required: ["corpname", "lemma", "lemma_2"],
+          required: ["corpname", "lemma", "lemma2"],
         },
       },
     ],
