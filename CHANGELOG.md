@@ -7,12 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2025-01-24
+
 ### Added
 - `get_word_sketch_diff` tool for comparing two words/lemmas via their collocations (#13)
   - Support for three comparison modes: lemma comparison (default), word form comparison, and subcorpus comparison
   - Parameter validation ensures correct parameter dependencies (wordform1/2 for word form mode, subcorp1/2 for subcorpus mode)
   - Optional parameters for fine-tuning results: minfreq, maxcommon, maxexclusive, separate_blocks
   - Part of speech filtering with lpos parameter
+- DEVELOPMENT.md with comprehensive technical documentation for developers
+- Demo images (claude.gif, claude-output.png) for visual demonstration
+- Default corpus note in CLAUDE.md for English queries
+
+### Changed
+- README.md completely reorganized for non-technical users
+  - Simplified with plain language and removed technical jargon
+  - Added step-by-step quick start guide (Download → API Key → Configure → Try)
+  - Focused on user experience for linguists, researchers, and language learners
+  - All technical content moved to DEVELOPMENT.md
+  - Added friendly troubleshooting section with common issues
+  - Clear "What Can You Do?" section with example queries
 
 ## [0.2.0] - 2025-11-23
 
@@ -134,7 +148,8 @@ We use [Semantic Versioning](https://semver.org/):
 
 Check this file with each new release to see what's changed, improved, or fixed!
 
-[Unreleased]: https://github.com/ricCap/sketch-engine-mcp-server/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/ricCap/sketch-engine-mcp-server/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/ricCap/sketch-engine-mcp-server/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ricCap/sketch-engine-mcp-server/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/ricCap/sketch-engine-mcp-server/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/ricCap/sketch-engine-mcp-server/compare/v1.0.0...v0.1.0
