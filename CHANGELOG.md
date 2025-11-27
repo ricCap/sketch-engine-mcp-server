@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.2] - 2025-11-27
+
+### Security
+- Updated body-parser dependency to address npm security vulnerability (#17)
+
 ## [0.3.1] - 2025-01-24
 
 ### Changed
@@ -157,7 +162,8 @@ We use [Semantic Versioning](https://semver.org/):
 
 Check this file with each new release to see what's changed, improved, or fixed!
 
-[Unreleased]: https://github.com/ricCap/sketch-engine-mcp-server/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/ricCap/sketch-engine-mcp-server/compare/v0.3.2...HEAD
+[0.3.2]: https://github.com/ricCap/sketch-engine-mcp-server/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/ricCap/sketch-engine-mcp-server/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/ricCap/sketch-engine-mcp-server/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ricCap/sketch-engine-mcp-server/compare/v0.1.1...v0.2.0
