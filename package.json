@@ -20,7 +20,7 @@
     "generate-client": "npm run update-api-spec && echo 'OpenAPI spec updated. Client regeneration would require OpenAPI Generator.'"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.0.0",
+    "@modelcontextprotocol/sdk": "^1.24.0",
     "axios": "^1.12.0",
     "zod": "^3.22.0"
   },
